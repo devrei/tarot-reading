@@ -99,6 +99,10 @@ The server is made for running on your own computer. Before putting it online:
 - Anyone who can reach the page can spend your OpenRouter credit. Use a key with a spending limit, and consider adding rate limiting or a login in front of it.
 - The Ollama reader passes requests to the Ollama on the server's machine. Leave Ollama off there unless you mean to offer it.
 
+## License
+
+Code: [MIT](LICENSE). The card images are public domain (see Credits).
+
 ## Credits
 
 Card artwork: Pamela Colman Smith, Rider–Waite–Smith Tarot (1909), public-domain scans via [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Rider-Waite_tarot_deck).
