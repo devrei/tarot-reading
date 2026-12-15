@@ -1,42 +1,106 @@
 # Tarot Reading
 
-Draw a one- or three-card tarot spread, then ask an AI reader to interpret it.
+A small web app for drawing tarot cards and having an AI model interpret them. You can use a hosted model through [OpenRouter](https://openrouter.ai) or a model on your own computer through [Ollama](https://ollama.com).
 
-## Run
+It has no dependencies and no build step: a Node.js server using only built-in modules, plain HTML, JavaScript modules and CSS.
+
+![A three-card reading, with the AI reader's interpretation below the cards](docs/screenshots/reading.jpg)
+
+## Features
+
+- **Three spreads:** One card; Past · Present · Future; Situation · Challenge · Advice.
+- **Two ways to draw:**
+  - *Quick draw* deals the cards for you.
+  - *Shuffle & pick* riffles the deck, spreads all 78 cards face down, and lets you choose each card.
+- **The full Rider–Waite–Smith deck,** with upright and reversed meanings. Each card has a 1 in 4 chance of coming up reversed.
+- **An AI reader,** which interprets each position and then sums up the spread:
+  - OpenRouter is the main reader.
+  - Local Ollama is offered when it is running. Its readings stream in as they are written.
+- **A record of every draw** under "How this reading was made".
+- **Works on phones,** and respects the device's reduced-motion setting.
+
+![Shuffle & pick: one card placed, the rest of the deck spread face down](docs/screenshots/shuffle-and-pick.jpg)
+
+## Run it
+
+Needs Node.js 22 or newer.
 
 ```sh
 cp .env.example .env   # then add your OPENROUTER_API_KEY
 npm start              # http://localhost:8080
+npm test               # unit tests, Node's built-in runner
 ```
 
-No dependencies; needs Node 22 or newer. `.env` is git-ignored.
+### Readers
 
-The page has a [Technology FAQ](public/faq.html) explaining how it is built.
-
-## Readers
-
-The page offers whichever readers the server can reach:
-
-| Reader | How to enable |
+| Reader | How to turn it on |
 | --- | --- |
-| **OpenRouter** (main) | Set `OPENROUTER_API_KEY` in `.env`. Without it, OpenRouter shows as unavailable. |
-| **Local Ollama** | Run [Ollama](https://ollama.com) on the same computer with at least one model pulled. Nothing leaves your machine. |
+| **OpenRouter** (main) | Set `OPENROUTER_API_KEY` in `.env`. Without a key it is listed as unavailable. |
+| **Local Ollama** | Run Ollama on the same computer with at least one model pulled, e.g. `ollama pull gpt-oss:20b`. Nothing leaves your machine. |
 
-Optional settings (also in `.env`):
+### Settings
 
-| Variable | Default |
-| --- | --- |
-| `OLLAMA_URL` | `http://127.0.0.1:11434` |
-| `OLLAMA_MODEL` | first installed model (choose another on the page) |
-| `OPENROUTER_MODEL` | `openrouter/free` |
-| `PORT` | `8080` |
+All settings are optional and can go in `.env`:
 
-```sh
-OLLAMA_MODEL=gpt-oss:20b npm start
+| Variable | Default | |
+| --- | --- | --- |
+| `OPENROUTER_API_KEY` | – | Needed for OpenRouter |
+| `OPENROUTER_MODEL` | `openrouter/free` | Any OpenRouter model id |
+| `OLLAMA_URL` | `http://127.0.0.1:11434` | |
+| `OLLAMA_MODEL` | first installed model | Preferred model; others can be chosen on the page |
+| `PORT` | `8080` | |
+
+## How it is organised
+
 ```
+server/
+  index.js            HTTP server and routes
+  config.js           settings from the environment
+  http.js             JSON helpers and HttpError
+  static.js           serves public/, refuses paths outside it
+  prompt.js           what the AI reader is told
+  readers/
+    index.js          list of readers; how to add one
+    openrouter.js
+    ollama.js
+public/
+  index.html          the reading page
+  faq.html            Technology FAQ
+  js/                 ES modules, loaded straight by the browser
+    main.js           form, spread and mode, the draw
+    cards.js          deck data and spreads
+    random.js         cryptographic shuffle
+    table.js          slots and card flips
+    picker.js         Shuffle & pick
+    reader.js         reader menu and streamed reading
+    markdown.js       safe formatting of the model's text
+    motion.js         cancellable timers, reduced motion
+  css/                plain CSS, one file per part of the page
+    main.css          cascade-layer order and imports
+  cards/              card images
+test/                 node --test
+```
+
+### API
+
+| Endpoint | |
+| --- | --- |
+| `GET /api/providers` | Readers the page can offer: `{ providers: [{ id, label, available, models, model }] }` |
+| `POST /api/reading` | Body `{ spread, question, cards, provider, model }`. Answers with the reading as plain text, streamed when the reader supports it. Errors come back as `{ error }` JSON with a 4xx or 5xx status. |
+
+### Adding a reader
+
+Create a module in `server/readers/` that exports `id`, `label`, `status()` and an async generator `read(messages, model)`, then add it to the list in [`server/readers/index.js`](server/readers/index.js). The page picks it up from `/api/providers`; no front-end change is needed.
+
+## Running it on a public server
+
+The server is made for running on your own computer. Before putting it online:
+
+- Anyone who can reach the page can spend your OpenRouter credit. Use a key with a spending limit, and consider adding rate limiting or a login in front of it.
+- The Ollama reader passes requests to the Ollama on the server's machine. Leave Ollama off there unless you mean to offer it.
 
 ## Credits
 
-Card artwork: Pamela Colman Smith, Rider–Waite–Smith Tarot (1909), public-domain scans via Wikimedia Commons.
+Card artwork: Pamela Colman Smith, Rider–Waite–Smith Tarot (1909), public-domain scans via [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Rider-Waite_tarot_deck).
 
 For entertainment and personal reflection, not medical, legal or financial advice.
