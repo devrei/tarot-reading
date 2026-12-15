@@ -1,0 +1,29 @@
+/* Technology FAQ page. */
+
+/* Technology FAQ page */
+.faq { max-inline-size: 720px; margin-inline: auto; display: grid; gap: 1rem; }
+.faq section {
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: linear-gradient(180deg, #ffffff0a, #ffffff03);
+}
+.faq h2 {
+  font-family: var(--serif-display);
+  font-weight: 600;
+  font-size: 1.3rem;
+  color: var(--gold);
+  margin-block-end: .5rem;
+}
+.faq p, .faq li { color: var(--ink-soft); }
+.faq p + p, .faq p + ul, .faq ul + p { margin-block-start: .6rem; }
+.faq ul { padding-inline-start: 1.25rem; margin: 0; }
+.faq li + li { margin-block-start: .3rem; }
+.faq strong { color: var(--ink); font-weight: 600; }
+.faq code {
+  padding: .05rem .35rem;
+  border-radius: 4px;
+  background: #0006;
+  color: var(--gold-strong);
+  font-size: .88em;
+}

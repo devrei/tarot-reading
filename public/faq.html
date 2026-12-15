@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>Technology FAQ · Tarot Reading</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="css/main.css">
 </head>
 <body>
   <div class="demo-bar">
@@ -29,9 +29,10 @@
       <h2>What is it built with?</h2>
       <ul>
         <li><strong>Server:</strong> Node.js with only its built-in <code>http</code> module. No npm packages, no build step.</li>
-        <li><strong>Page:</strong> plain HTML and JavaScript, no framework.</li>
+        <li><strong>Page:</strong> plain HTML and JavaScript modules that the browser loads directly, no framework.</li>
         <li><strong>Styling:</strong> plain CSS with cascade layers (<code>@layer</code>), design tokens as CSS variables, logical properties, and <code>@starting-style</code> for entry transitions.</li>
         <li><strong>Animation:</strong> CSS 3D transforms for the card flip, and the Web Animations API for cards flying from the deck to their slots. All motion is switched off when the device asks for reduced motion.</li>
+        <li><strong>Tests:</strong> Node's built-in test runner (<code>npm test</code>) for the deck data, shuffle, text formatting and the server's prompt and file paths.</li>
       </ul>
     </section>
 

@@ -1,0 +1,67 @@
+/* Question form: text box, spread and mode pills, and the main gold button (also used by the reader). */
+
+/* Question form */
+.ask {
+  display: grid;
+  gap: 1.25rem;
+  max-inline-size: 620px;
+  margin-inline: auto;
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: linear-gradient(180deg, #ffffff0a, #ffffff03);
+  box-shadow: 0 20px 60px #0008, inset 0 1px 0 #ffffff10;
+}
+.field { display: grid; gap: .5rem; }
+.field-label {
+  font-size: .78rem;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.field-label em { text-transform: none; letter-spacing: 0; color: var(--ink-faint); font-size: .85rem; }
+textarea {
+  resize: vertical;
+  min-block-size: 3.2rem;
+  padding: .75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: #0007;
+  line-height: 1.4;
+}
+textarea::placeholder { color: var(--ink-faint); }
+textarea:focus { border-color: var(--gold-dim); }
+
+.spreads { display: grid; gap: .5rem; }
+.pills { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pill { position: relative; }
+.pill input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.pill span {
+  display: block;
+  padding: .5rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-size: .95rem;
+  transition: background .2s, color .2s, border-color .2s;
+}
+.pill input:hover + span { border-color: var(--gold-dim); color: var(--ink); }
+.pill input:checked + span { background: var(--gold-dim); border-color: var(--gold); color: var(--ink); }
+.pill input:focus-visible + span { outline: 2px solid var(--gold-strong); outline-offset: 2px; }
+
+button { cursor: pointer; }
+.primary {
+  justify-self: center;
+  padding: .7rem 1.8rem;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--gold-strong), var(--gold));
+  color: #1a1033;
+  font-weight: 600;
+  letter-spacing: .06em;
+  box-shadow: 0 6px 24px #e8c87933;
+  transition: transform .15s, box-shadow .2s, filter .2s;
+}
+.primary:hover { transform: translateY(-1px); box-shadow: 0 10px 30px #e8c87955; }
+.primary:active { transform: translateY(0); }
+.primary:disabled { filter: grayscale(.6) brightness(.7); cursor: progress; transform: none; }

@@ -1,0 +1,82 @@
+/* Page frame: demo-project bar, title, "How this reading was made" and footer. */
+
+/* Demo notice above everything */
+.demo-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem 1.25rem;
+  align-items: center;
+  justify-content: center;
+  margin-inline: -1.25rem;
+  margin-block-end: clamp(2rem, 6vw, 4rem);
+  padding: .6rem 1.25rem;
+  border-block-end: 1px solid var(--line);
+  background: #0007;
+  font-size: .88rem;
+  color: var(--ink-soft);
+  text-align: center;
+}
+.demo-bar strong {
+  color: var(--gold);
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  font-size: .78rem;
+}
+.demo-bar-sep { margin-inline: .35rem; color: var(--ink-faint); }
+.demo-bar a {
+  padding: .2rem .8rem;
+  border: 1px solid var(--gold-dim);
+  border-radius: 999px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.demo-bar a:hover { background: var(--gold-dim); color: var(--ink); }
+
+/* Header */
+.masthead { text-align: center; margin-block-end: 2.5rem; }
+.ornament { color: var(--gold); letter-spacing: .6em; font-size: .9rem; margin-block-end: .75rem; }
+h1 {
+  font-family: var(--serif-display);
+  font-weight: 500;
+  font-size: clamp(2.4rem, 7vw, 4rem);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  line-height: 1.05;
+  background: linear-gradient(180deg, var(--gold-strong), var(--gold) 60%, #b8924a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.lede { color: var(--ink-soft); margin-block-start: .75rem; font-style: italic; }
+
+/* How it was made */
+.how {
+  max-inline-size: 720px;
+  margin-inline: auto;
+  margin-block-start: 2.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: #0004;
+}
+.how summary { padding: .9rem 1.25rem; cursor: pointer; color: var(--ink-soft); }
+.how summary:hover { color: var(--ink); }
+.how pre {
+  margin: 0 1.25rem 1.25rem;
+  padding: 1rem;
+  border-radius: var(--radius-s);
+  background: #0006;
+  color: var(--ink-soft);
+  white-space: pre-wrap;
+  font-size: .85rem;
+}
+
+footer {
+  margin-block-start: 3rem;
+  padding-block-start: 1.5rem;
+  border-block-start: 1px solid var(--line);
+  text-align: center;
+  font-size: .8rem;
+  color: var(--ink-faint);
+  line-height: 1.6;
+}

@@ -1,0 +1,8 @@
+/* Small reset: predictable box sizing, no stray margins, form controls inherit the page font. */
+
+*, *::before, *::after { box-sizing: border-box; }
+body, h1, h2, h3, p, figure, fieldset, pre { margin: 0; }
+fieldset { padding: 0; border: 0; min-inline-size: 0; }
+img { display: block; max-inline-size: 100%; }
+[hidden] { display: none !important; }
+button, input, select, textarea { font: inherit; color: inherit; }

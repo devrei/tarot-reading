@@ -1,0 +1,41 @@
+/* Page-wide basics: the night-sky background, links, focus rings, and a helper for screen-reader-only text. */
+
+html { background: var(--night); }
+body {
+  min-block-size: 100dvh;
+  padding: 0 1.25rem 2.5rem;
+  color: var(--ink);
+  font-family: var(--serif-text);
+  line-height: 1.55;
+  background:
+    radial-gradient(1px 1px at 12% 18%, #fff9 50%, transparent 51%),
+    radial-gradient(1px 1px at 78% 12%, #fff7 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 62% 34%, #fff6 50%, transparent 51%),
+    radial-gradient(1px 1px at 28% 72%, #fff5 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 90% 64%, #fff6 50%, transparent 51%),
+    radial-gradient(1px 1px at 45% 88%, #fff5 50%, transparent 51%),
+    radial-gradient(ellipse 80% 50% at 50% 0%, var(--plum) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 40% at 50% 100%, #1d1140 0%, transparent 70%),
+    var(--night);
+}
+
+main, footer, .masthead {
+  max-inline-size: 960px;
+  margin-inline: auto;
+}
+
+a { color: var(--gold); text-underline-offset: 3px; }
+
+:focus-visible {
+  outline: 2px solid var(--gold-strong);
+  outline-offset: 3px;
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

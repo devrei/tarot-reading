@@ -1,0 +1,61 @@
+/* Shuffle & pick: the deck spread face down, the riffle, hover lift, and the card that flies to its slot. */
+
+/* Shuffle & pick: the deck spread face down */
+.deck {
+  margin-block: -1rem 3rem;
+  transition: opacity .5s;
+}
+.deck.is-done { opacity: 0; pointer-events: none; }
+.deck-hint {
+  text-align: center;
+  margin-block-end: 1rem;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+.deck-hint b { color: var(--gold-strong); font-style: normal; font-weight: 600; }
+.deck-hint span { color: var(--ink-faint); }
+.deck-cards { position: relative; }
+
+.deck-card {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: var(--cw, 64px);
+  aspect-ratio: 330 / 565;
+  padding: 0;
+  border: 2px solid var(--night-2);
+  border-radius: 6px;
+  background:
+    repeating-conic-gradient(from 0deg at 50% 50%, #e8c8791c 0 10deg, transparent 10deg 20deg),
+    radial-gradient(circle at 50% 50%, var(--plum-2), var(--night-2) 80%);
+  outline: 1px solid var(--gold-dim);
+  outline-offset: -5px;
+  box-shadow: 0 4px 12px #0009;
+  transform: translate(var(--x), var(--y)) rotate(var(--r));
+  transition: transform .7s var(--ease-out) calc(var(--k) * 6ms), translate .2s, box-shadow .2s, opacity .3s;
+}
+.deck-card:disabled { cursor: default; }
+.deck.is-spread .deck-card:not(:disabled):hover,
+.deck.is-spread .deck-card:not(:disabled):focus-visible {
+  translate: 0 -12px;
+  z-index: 100;
+  box-shadow: 0 10px 24px #000c, 0 0 18px #e8c87966;
+  outline-color: var(--gold);
+}
+.deck-card.is-taken { opacity: 0; }
+.deck.is-riffling .deck-card:nth-child(odd) { animation: riffle-l .5s ease-in-out 2 alternate; }
+.deck.is-riffling .deck-card:nth-child(even) { animation: riffle-r .5s ease-in-out 2 alternate; }
+.deck-card.fly {
+  position: fixed;
+  z-index: 1000;
+  margin: 0;
+  pointer-events: none;
+  transition: none;
+}
+
+@keyframes riffle-l { to { translate: -70px -6px; } }
+@keyframes riffle-r { to { translate: 70px 6px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .deck-card, .deck { transition: none; animation: none !important; }
+}

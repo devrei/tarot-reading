@@ -1,0 +1,24 @@
+/* Design tokens: colours, fonts, radii and sizes used everywhere. Change the look here first. */
+
+:root {
+  --night: #0d0820;
+  --night-2: #170f33;
+  --plum: #2a1a52;
+  --plum-2: #3b2670;
+  --ink: #ece4ff;
+  --ink-soft: #b9acd9;
+  --ink-faint: #8a7eaa;
+  --gold: #e8c879;
+  --gold-strong: #f6dc97;
+  --gold-dim: #e8c87955;
+  --line: #e8c87933;
+
+  --serif-display: "Cormorant Garamond", "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --serif-text: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+
+  --radius-s: 8px;
+  --radius-m: 14px;
+  --radius-l: 22px;
+  --card-w: clamp(92px, 26vw, 200px);
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+}
