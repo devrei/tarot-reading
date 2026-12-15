@@ -1,10 +1,65 @@
-<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<title>Tarot Reading</title><link rel=stylesheet href=style.css>
-<h1>TAROT READING</h1>
-<p>Pick a spread, focus on a question, and draw.</p>
-<input id=question placeholder="Your question (optional)" maxlength=300> <select id=spread></select> <button id=draw>Draw cards</button>
-<div id=cards></div>
-<div id=ai><button id=read hidden>Ask the reader</button><div id=reading></div></div>
-<details open><summary>How this reading was made</summary><pre id=log>Press "Draw cards".</pre></details>
-<footer><p>Card artwork: Pamela Colman Smith, <a href="https://commons.wikimedia.org/wiki/Category:Rider-Waite_tarot_deck" target=_blank rel=noopener>Rider–Waite–Smith Tarot</a> (1909). Public-domain scans via Wikimedia Commons.</p><p>For entertainment and personal reflection—not medical, legal, or financial advice.</p></footer>
-<script src=cards.js></script><script src=app.js></script>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Tarot Reading</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="masthead">
+    <p class="ornament" aria-hidden="true">✦ ☾ ✦</p>
+    <h1>Tarot Reading</h1>
+    <p class="lede">Hold a question in mind, choose a spread, and draw.</p>
+  </header>
+
+  <main>
+    <form class="ask" id="ask">
+      <label class="field">
+        <span class="field-label">Your question <em>(optional)</em></span>
+        <textarea id="question" rows="2" maxlength="300" placeholder="What should I focus on this month?"></textarea>
+      </label>
+      <fieldset class="spreads">
+        <legend class="field-label">Spread</legend>
+        <div class="pills" id="spreads"></div>
+      </fieldset>
+      <button class="primary" id="draw" type="submit">Draw cards</button>
+    </form>
+
+    <section class="table" id="cards" aria-live="polite"></section>
+
+    <section class="reader" id="reader" hidden>
+      <div class="reader-bar">
+        <h2>The reader</h2>
+        <div class="reader-controls" id="reader-controls">
+          <label class="select">
+            <span class="visually-hidden">Reader</span>
+            <select id="provider"></select>
+          </label>
+          <label class="select" id="model-wrap">
+            <span class="visually-hidden">Model</span>
+            <select id="model"></select>
+          </label>
+          <button class="primary" id="read" type="button">Ask the reader</button>
+        </div>
+      </div>
+      <p class="reader-note" id="reader-note"></p>
+      <article class="reading" id="reading" hidden></article>
+    </section>
+
+    <details class="how">
+      <summary>How this reading was made</summary>
+      <pre id="log">Press “Draw cards”.</pre>
+    </details>
+  </main>
+
+  <footer>
+    <p>Card artwork: Pamela Colman Smith, <a href="https://commons.wikimedia.org/wiki/Category:Rider-Waite_tarot_deck" target="_blank" rel="noopener">Rider–Waite–Smith Tarot</a> (1909). Public-domain scans via Wikimedia Commons.</p>
+    <p>For entertainment and personal reflection—not medical, legal, or financial advice.</p>
+  </footer>
+
+  <script src="cards.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
