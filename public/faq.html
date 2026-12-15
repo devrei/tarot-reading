@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Technology FAQ · Tarot Reading</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="demo-bar">
+    <p><strong>Demo project</strong> <span class="demo-bar-sep" aria-hidden="true">·</span> Technology FAQ</p>
+    <a href="./">Back to the reading</a>
+  </div>
+
+  <header class="masthead">
+    <p class="ornament" aria-hidden="true">✦ ☾ ✦</p>
+    <h1>Technology FAQ</h1>
+    <p class="lede">How the Tarot Reading demo is built.</p>
+  </header>
+
+  <main class="faq">
+    <section>
+      <h2>What is this?</h2>
+      <p>A small web app: you pick a spread, draw cards, and can ask an AI model to interpret them. It is a demo of a streaming AI feature on a dependency-free web stack. Readings are for reflection and entertainment only.</p>
+    </section>
+
+    <section>
+      <h2>What is it built with?</h2>
+      <ul>
+        <li><strong>Server:</strong> Node.js with only its built-in <code>http</code> module. No npm packages, no build step.</li>
+        <li><strong>Page:</strong> plain HTML and JavaScript, no framework.</li>
+        <li><strong>Styling:</strong> plain CSS with cascade layers (<code>@layer</code>), design tokens as CSS variables, logical properties, and <code>@starting-style</code> for entry transitions.</li>
+        <li><strong>Animation:</strong> CSS 3D transforms for the card flip, and the Web Animations API for cards flying from the deck to their slots. All motion is switched off when the device asks for reduced motion.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>How are the cards drawn?</h2>
+      <p>The full 78-card deck (22 Major Arcana, 56 Minor Arcana) is shuffled with a Fisher–Yates shuffle, using the browser's cryptographic random numbers (<code>crypto.getRandomValues</code>). Each card has a 1 in 4 chance of being reversed.</p>
+      <ul>
+        <li><strong>Quick draw</strong> deals the top cards of the shuffled deck.</li>
+        <li><strong>Shuffle &amp; pick</strong> lays the shuffled deck out face down and you choose a card for each position.</li>
+      </ul>
+      <p>“How this reading was made”, under the reading, lists every step of the draw.</p>
+    </section>
+
+    <section>
+      <h2>Where do the card meanings come from?</h2>
+      <p>Each Major Arcana card has its own short upright and reversed meaning. Minor Arcana meanings are combined from the card's rank (for example, Ace: a spark, a fresh start) and its suit (for example, Cups: emotion, relationships, intuition).</p>
+    </section>
+
+    <section>
+      <h2>Which AI reads the cards?</h2>
+      <ul>
+        <li><strong>OpenRouter</strong> is the main reader. The server calls OpenRouter's chat completions API with the model set in <code>OPENROUTER_MODEL</code> (default <code>openrouter/free</code>). The API key stays on the server.</li>
+        <li><strong>Local Ollama</strong> is offered when <a href="https://ollama.com" target="_blank" rel="noopener">Ollama</a> is running on the same computer as the server. You can choose any installed model, and the reading streams onto the page as it is written.</li>
+      </ul>
+      <p>Both get the same instructions: interpret each position, then give a short summary under 220 words, and never present death, illness or money matters as predictions.</p>
+    </section>
+
+    <section>
+      <h2>What data leaves my device?</h2>
+      <p>Only when you press “Ask the reader”: your question, the spread and the drawn cards go to the server, which passes them to the reader you chose. With Local Ollama they stay on that computer. Nothing is saved on the server. The page stores only your chosen mode in your browser.</p>
+    </section>
+
+    <section>
+      <h2>Is the AI's answer shown safely?</h2>
+      <p>Yes. The model's text is escaped before it is shown, then a small set of formatting is applied (bold, italics, headings, lists, paragraphs). Nothing the model writes can run as code on the page.</p>
+    </section>
+
+    <section>
+      <h2>Where does the artwork come from?</h2>
+      <p>The cards are Pamela Colman Smith's illustrations for the Rider–Waite–Smith tarot (1909), public-domain scans from <a href="https://commons.wikimedia.org/wiki/Category:Rider-Waite_tarot_deck" target="_blank" rel="noopener">Wikimedia Commons</a>.</p>
+    </section>
+
+    <section>
+      <h2>Can I run it myself?</h2>
+      <p>Yes, with Node.js 22 or newer. Copy <code>.env.example</code> to <code>.env</code>, add your <code>OPENROUTER_API_KEY</code>, then run <code>npm start</code> and open <code>http://localhost:8080</code>. To use a local model, start Ollama as well.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>For entertainment and personal reflection—not medical, legal, or financial advice.</p>
+  </footer>
+</body>
+</html>

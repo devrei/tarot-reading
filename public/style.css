@@ -38,7 +38,7 @@
   html { background: var(--night); }
   body {
     min-block-size: 100dvh;
-    padding: clamp(2rem, 6vw, 4rem) 1.25rem 2.5rem;
+    padding: 0 1.25rem 2.5rem;
     color: var(--ink);
     font-family: var(--serif-text);
     line-height: 1.55;
@@ -77,6 +77,67 @@
 }
 
 @layer components {
+  /* Demo notice above everything */
+  .demo-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem 1.25rem;
+    align-items: center;
+    justify-content: center;
+    margin-inline: -1.25rem;
+    margin-block-end: clamp(2rem, 6vw, 4rem);
+    padding: .6rem 1.25rem;
+    border-block-end: 1px solid var(--line);
+    background: #0007;
+    font-size: .88rem;
+    color: var(--ink-soft);
+    text-align: center;
+  }
+  .demo-bar strong {
+    color: var(--gold);
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    font-size: .78rem;
+  }
+  .demo-bar-sep { margin-inline: .35rem; color: var(--ink-faint); }
+  .demo-bar a {
+    padding: .2rem .8rem;
+    border: 1px solid var(--gold-dim);
+    border-radius: 999px;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .demo-bar a:hover { background: var(--gold-dim); color: var(--ink); }
+
+  /* Technology FAQ page */
+  .faq { max-inline-size: 720px; margin-inline: auto; display: grid; gap: 1rem; }
+  .faq section {
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+    background: linear-gradient(180deg, #ffffff0a, #ffffff03);
+  }
+  .faq h2 {
+    font-family: var(--serif-display);
+    font-weight: 600;
+    font-size: 1.3rem;
+    color: var(--gold);
+    margin-block-end: .5rem;
+  }
+  .faq p, .faq li { color: var(--ink-soft); }
+  .faq p + p, .faq p + ul, .faq ul + p { margin-block-start: .6rem; }
+  .faq ul { padding-inline-start: 1.25rem; margin: 0; }
+  .faq li + li { margin-block-start: .3rem; }
+  .faq strong { color: var(--ink); font-weight: 600; }
+  .faq code {
+    padding: .05rem .35rem;
+    border-radius: 4px;
+    background: #0006;
+    color: var(--gold-strong);
+    font-size: .88em;
+  }
+
   /* Header */
   .masthead { text-align: center; margin-block-end: 2.5rem; }
   .ornament { color: var(--gold); letter-spacing: .6em; font-size: .9rem; margin-block-end: .75rem; }
