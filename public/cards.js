@@ -21,7 +21,7 @@ const MAJOR = [
 ["The Sun","joy, success, vitality","temporary sadness, overly optimistic"],
 ["Judgement","reflection, reckoning, a calling","self-doubt, ignoring the call"],
 ["The World","completion, integration, achievement","unfinished business, shortcuts"]
-].map((c,i)=>({name:c[0],arcana:"Major",up:c[1],rev:c[2],num:i}));
+].map((c,i)=>({name:c[0],arcana:"Major",up:c[1],rev:c[2],num:i,img:`cards/m${i}.jpg`}));
 
 const SUITS = {
  Wands:["fire","passion, energy, ambition","burnout, scattered energy"],
@@ -33,7 +33,7 @@ const RANKS = ["Ace","Two","Three","Four","Five","Six","Seven","Eight","Nine","T
 const RANKM = ["a spark, a fresh start","choice and balance","growth and collaboration","stability and pause","conflict or loss","harmony and progress","reflection and assessment","movement and effort","near fulfilment","completion and its weight","curiosity and news","action and pursuit","nurturing mastery","authority and control"];
 const MINOR = [];
 for (const [s,[el,t,r]] of Object.entries(SUITS))
-  RANKS.forEach((rk,i)=>MINOR.push({name:`${rk} of ${s}`,arcana:"Minor",suit:s,
+  RANKS.forEach((rk,i)=>MINOR.push({img:`cards/${s==="Pentacles"?"Pents":s}${String(i+1).padStart(2,"0")}.jpg`,name:`${rk} of ${s}`,arcana:"Minor",suit:s,
     up:`${RANKM[i]} in matters of ${t}`,
     rev:`${RANKM[i]} blocked or inverted: ${r}`}));
 const DECK = [...MAJOR,...MINOR];
