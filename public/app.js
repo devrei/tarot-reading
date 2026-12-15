@@ -2,14 +2,36 @@ const $ = (s) => document.querySelector(s);
 let last = null;
 let providers = [];
 
-// Spread choice as pill buttons
-Object.keys(SPREADS).forEach((name, i) => {
-  const label = document.createElement("label");
-  label.className = "pill";
-  label.innerHTML = `<input type="radio" name="spread" value="${name}"${i === 1 ? " checked" : ""}><span>${name}</span>`;
-  $("#spreads").append(label);
-});
-const chosenSpread = () => document.querySelector('input[name="spread"]:checked').value;
+const MODES = { quick: "Quick draw", pick: "Shuffle & pick" };
+const MODE_KEY = "tarot-mode";
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Radio choices shown as pill buttons
+function addPills(container, name, entries, checked) {
+  for (const [value, label] of entries) {
+    const el = document.createElement("label");
+    el.className = "pill";
+    el.innerHTML = `<input type="radio" name="${name}" value="${value}"${value === checked ? " checked" : ""}><span>${label}</span>`;
+    container.append(el);
+  }
+}
+const chosen = (name) => document.querySelector(`input[name="${name}"]:checked`).value;
+
+const spreadNames = Object.keys(SPREADS);
+addPills($("#spreads"), "spread", spreadNames.map((n) => [n, n]), spreadNames[1]);
+const savedMode = localStorage.getItem(MODE_KEY);
+addPills($("#modes"), "mode", Object.entries(MODES), savedMode in MODES ? savedMode : "quick");
+
+let drawn = false;
+function updateDrawLabel() {
+  const pick = chosen("mode") === "pick";
+  $("#draw").textContent = pick ? (drawn ? "Shuffle again" : "Shuffle the deck") : drawn ? "Draw again" : "Draw cards";
+}
+$("#modes").onchange = () => {
+  localStorage.setItem(MODE_KEY, chosen("mode"));
+  updateDrawLabel();
+};
+updateDrawLabel();
 
 // Fisher-Yates with crypto randomness
 function shuffle(a) {
@@ -20,60 +42,221 @@ function shuffle(a) {
   }
   return a;
 }
+const isReversed = () => crypto.getRandomValues(new Uint8Array(1))[0] % 4 === 0; // 25% reversed
 
-const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Timers of the current draw, cleared when a new one starts
+let timers = [];
+const later = (fn, ms) => timers.push(setTimeout(fn, reduceMotion ? 0 : ms));
 
-$("#ask").onsubmit = (e) => {
-  e.preventDefault();
-  const spread = chosenSpread();
-  const positions = SPREADS[spread];
-  const deck = shuffle(DECK);
+// One empty slot per position in the spread
+function renderSlots(positions) {
   const table = $("#cards");
-  const steps = [];
   table.innerHTML = "";
-  last = { spread, question: $("#question").value.trim(), cards: [] };
-
-  positions.forEach((position, i) => {
-    const card = deck[i];
-    const reversed = crypto.getRandomValues(new Uint8Array(1))[0] % 4 === 0; // 25% reversed
-    const meaning = reversed ? card.rev : card.up;
+  return positions.map((position, i) => {
     const slot = document.createElement("div");
-    slot.className = "slot";
+    slot.className = "slot is-empty";
     slot.style.setProperty("--i", i);
     slot.innerHTML = `
       <h3 class="slot-position">${position}</h3>
       <div class="card">
         <div class="card-inner">
           <div class="card-face card-back"></div>
-          <div class="card-face card-front${reversed ? " is-reversed" : ""}">
-            <img src="${card.img}" alt="${card.name}${reversed ? ", reversed" : ""}">
-          </div>
+          <div class="card-face card-front"><img alt=""></div>
         </div>
       </div>
       <div class="slot-text">
-        <div class="card-name">${card.name}</div>
-        <span class="orientation${reversed ? " is-reversed" : ""}">${reversed ? "Reversed" : "Upright"}</span>
-        <p class="meaning">${meaning}</p>
+        <div class="card-name"></div>
+        <span class="orientation"></span>
+        <p class="meaning"></p>
       </div>`;
     table.append(slot);
-    // Turn each card over after it lands, one by one
-    setTimeout(() => slot.classList.add("is-revealed"), reduceMotion ? 0 : 700 + i * 450);
-
-    last.cards.push({ position, name: card.name, reversed, meaning });
-    steps.push(`${i + 1}. ${position}: ${card.name}${reversed ? " (reversed)" : ""}`);
+    return slot;
   });
+}
 
+function fillSlot(slot, card, reversed) {
+  slot.classList.remove("is-empty", "is-next");
+  slot.querySelector(".card-front").classList.toggle("is-reversed", reversed);
+  const img = slot.querySelector("img");
+  img.src = card.img;
+  img.alt = card.name + (reversed ? ", reversed" : "");
+  slot.querySelector(".card-name").textContent = card.name;
+  const o = slot.querySelector(".orientation");
+  o.textContent = reversed ? "Reversed" : "Upright";
+  o.classList.toggle("is-reversed", reversed);
+  slot.querySelector(".meaning").textContent = reversed ? card.rev : card.up;
+}
+
+// Turn the cards over one by one, then open the reader
+function revealAll(slots, start, done) {
+  slots.forEach((slot, i) => later(() => slot.classList.add("is-revealed"), start + i * 450));
+  later(done, start + slots.length * 450);
+}
+
+function startReading(spread, question, picks, how) {
+  last = { spread, question, cards: [] };
+  const steps = picks.map(({ position, card, reversed, note }, i) => {
+    last.cards.push({ position, name: card.name, reversed, meaning: reversed ? card.rev : card.up });
+    return `${i + 1}. ${position}: ${card.name}${reversed ? " (reversed)" : ""}${note || ""}`;
+  });
   $("#log").textContent =
-    `Deck: ${DECK.length} cards → shuffled (Fisher-Yates) → dealt top ${positions.length}. ` +
+    `Deck: ${DECK.length} cards → shuffled (Fisher-Yates) → ${how}. ` +
     `Each card has a 1 in 4 chance of being reversed.\n` +
     steps.join("\n");
+}
 
+function showReader() {
   $("#reader").hidden = false;
+}
+
+$("#ask").onsubmit = (e) => {
+  e.preventDefault();
+  timers.forEach(clearTimeout);
+  timers = [];
+  const spread = chosen("spread");
+  const positions = SPREADS[spread];
+  const question = $("#question").value.trim();
+  const slots = renderSlots(positions);
+  $("#reader").hidden = true;
   $("#reading").hidden = true;
   $("#reading").innerHTML = "";
-  $("#draw").textContent = "Draw again";
-  table.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+  drawn = true;
+  updateDrawLabel();
+
+  if (chosen("mode") === "pick") {
+    hideDeck(true);
+    pickFromDeck(spread, positions, question, slots);
+  } else {
+    hideDeck(true);
+    const deck = shuffle(DECK);
+    const picks = positions.map((position, i) => ({ position, card: deck[i], reversed: isReversed() }));
+    picks.forEach((p, i) => fillSlot(slots[i], p.card, p.reversed));
+    startReading(spread, question, picks, `dealt top ${positions.length}`);
+    revealAll(slots, 700, showReader);
+  }
+  $("#cards").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
 };
+
+// ---- Shuffle & pick: the whole deck spread face down ----
+const deckEl = $("#deck");
+const deckCards = $("#deck-cards");
+let deckButtons = [];
+
+function hideDeck(now) {
+  deckEl.classList.add("is-done");
+  if (now) deckEl.hidden = true;
+  else later(() => (deckEl.hidden = true), 500);
+}
+
+function layoutDeck(spreadOut) {
+  const W = deckCards.clientWidth;
+  const cw = W > 700 ? 64 : 44;
+  const ch = (cw * 565) / 330;
+  const rows = W > 900 ? 3 : W > 560 ? 4 : 6;
+  const perRow = Math.ceil(deckButtons.length / rows);
+  const step = (W - cw) / (perRow - 1);
+  const rowGap = ch * 0.62;
+  deckCards.style.setProperty("--cw", cw + "px");
+  deckCards.style.blockSize = `${(rows - 1) * rowGap + ch + 32}px`;
+  deckButtons.forEach((b, k) => {
+    const row = Math.floor(k / perRow);
+    const t = (k % perRow) / (perRow - 1) - 0.5; // -0.5 … 0.5 across the row
+    let x = (k % perRow) * step;
+    let y = row * rowGap + 16 + t * t * 40; // a gentle arc per row
+    let r = t * 10;
+    if (!spreadOut) {
+      // all stacked in the middle, slightly messy
+      x = (W - cw) / 2 + (Math.random() - 0.5) * 6;
+      y = ((rows - 1) * rowGap) / 2 + 16 + (Math.random() - 0.5) * 6;
+      r = (Math.random() - 0.5) * 6;
+    }
+    b.style.setProperty("--x", x.toFixed(1) + "px");
+    b.style.setProperty("--y", y.toFixed(1) + "px");
+    b.style.setProperty("--r", r.toFixed(1) + "deg");
+  });
+}
+addEventListener("resize", () => {
+  if (!deckEl.hidden && deckEl.classList.contains("is-spread")) layoutDeck(true);
+});
+
+function pickFromDeck(spread, positions, question, slots) {
+  const deck = shuffle(DECK).map((card) => ({ card, reversed: isReversed() }));
+  const picks = [];
+  let flying = false;
+
+  deckCards.innerHTML = "";
+  deckButtons = deck.map((_, k) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "deck-card";
+    b.style.setProperty("--k", k);
+    b.setAttribute("aria-label", `Card ${k + 1} of ${deck.length}, face down`);
+    b.disabled = true;
+    deckCards.append(b);
+    return b;
+  });
+
+  const hint = $("#deck-hint");
+  const nextHint = () => {
+    const n = picks.length;
+    slots.forEach((s, i) => s.classList.toggle("is-next", i === n));
+    hint.innerHTML = `Choose a card for <b>${positions[n]}</b> <span>(${n + 1} of ${positions.length})</span>`;
+  };
+
+  deckEl.hidden = false;
+  deckEl.classList.remove("is-done", "is-spread", "is-riffling");
+  hint.textContent = "Shuffling…";
+  layoutDeck(false);
+
+  // stacked → riffle → spread out
+  later(() => deckEl.classList.add("is-riffling"), 150);
+  later(() => {
+    deckEl.classList.remove("is-riffling");
+    deckEl.classList.add("is-spread");
+    layoutDeck(true);
+    deckButtons.forEach((b) => (b.disabled = false));
+    nextHint();
+  }, 1250);
+
+  deckButtons.forEach((b, k) =>
+    (b.onclick = async () => {
+      if (flying || picks.length >= positions.length) return;
+      flying = true;
+      b.disabled = true;
+      b.classList.add("is-taken");
+      const slot = slots[picks.length];
+      await flyCard(b, slot.querySelector(".card"));
+      fillSlot(slot, deck[k].card, deck[k].reversed);
+      picks.push({ position: positions[picks.length], ...deck[k], note: ` — card ${k + 1} in the spread` });
+      flying = false;
+
+      if (picks.length < positions.length) return nextHint();
+      deckButtons.forEach((x) => (x.disabled = true));
+      hint.textContent = "Your cards are chosen.";
+      startReading(spread, question, picks, `spread face down; you chose ${positions.length}`);
+      hideDeck(false);
+      revealAll(slots, 500, showReader);
+    })
+  );
+}
+
+// A face-down card travels from the deck into its slot
+function flyCard(from, to) {
+  const a = from.getBoundingClientRect();
+  const b = to.getBoundingClientRect();
+  if (reduceMotion) return Promise.resolve();
+  const ghost = document.createElement("div");
+  ghost.className = "deck-card fly";
+  document.body.append(ghost);
+  const anim = ghost.animate(
+    [
+      { left: a.left + "px", top: a.top + "px", width: a.width + "px", height: a.height + "px", transform: `rotate(${from.style.getPropertyValue("--r") || "0deg"})` },
+      { left: b.left + "px", top: b.top + "px", width: b.width + "px", height: b.height + "px", transform: "none" },
+    ],
+    { duration: 550, easing: "cubic-bezier(.2,.8,.2,1)" }
+  );
+  return anim.finished.then(() => ghost.remove());
+}
 
 // Readers the server can use: OpenRouter (with a key) and/or local Ollama
 async function loadProviders() {

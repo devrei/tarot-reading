@@ -24,10 +24,19 @@
         <legend class="field-label">Spread</legend>
         <div class="pills" id="spreads"></div>
       </fieldset>
+      <fieldset class="spreads">
+        <legend class="field-label">Mode</legend>
+        <div class="pills" id="modes"></div>
+      </fieldset>
       <button class="primary" id="draw" type="submit">Draw cards</button>
     </form>
 
     <section class="table" id="cards" aria-live="polite"></section>
+
+    <section class="deck" id="deck" hidden>
+      <p class="deck-hint" id="deck-hint" aria-live="polite"></p>
+      <div class="deck-cards" id="deck-cards"></div>
+    </section>
 
     <section class="reader" id="reader" hidden>
       <div class="reader-bar">

@@ -169,7 +169,7 @@
     margin-block: 3rem;
   }
   .table:empty { display: none; }
-  .table:not(:empty) + .reader + .how { margin-block-start: 0; }
+  .table:not(:empty) ~ .reader:not([hidden]) ~ .how { margin-block-start: 0; }
 
   .slot {
     inline-size: var(--card-w);
@@ -239,6 +239,11 @@
     transition: opacity .5s .5s, transform .5s .5s var(--ease-out);
   }
   .slot.is-revealed .slot-text { opacity: 1; transform: none; }
+  /* Names take no space until the card is turned, so the deck sits close below */
+  .slot:not(.is-revealed) .slot-text { display: none; }
+  @starting-style {
+    .slot.is-revealed .slot-text { opacity: 0; transform: translateY(6px); }
+  }
   .card-name { font-family: var(--serif-display); font-size: 1.25rem; font-weight: 600; line-height: 1.2; }
   .orientation {
     display: inline-block;
@@ -253,6 +258,78 @@
   }
   .orientation.is-reversed { color: var(--gold); border-color: var(--gold-dim); }
   .meaning { font-size: .92rem; color: var(--ink-soft); line-height: 1.45; }
+
+  /* Empty slots waiting for a chosen card */
+  .slot.is-empty .card-inner { opacity: 0; }
+  .slot .card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1.5px dashed var(--gold-dim);
+    border-radius: var(--radius-m);
+    opacity: 0;
+    transition: opacity .3s, border-color .3s, box-shadow .3s;
+  }
+  .slot.is-empty .card::before { opacity: 1; }
+  .slot.is-next .card::before {
+    border-color: var(--gold);
+    box-shadow: 0 0 28px #e8c87933, inset 0 0 28px #e8c8791f;
+    animation: glow 1.6s ease-in-out infinite alternate;
+  }
+  .slot.is-next .slot-position { color: var(--gold-strong); }
+
+  /* Shuffle & pick: the deck spread face down */
+  .deck {
+    margin-block: -1rem 3rem;
+    transition: opacity .5s;
+  }
+  .deck.is-done { opacity: 0; pointer-events: none; }
+  .deck-hint {
+    text-align: center;
+    margin-block-end: 1rem;
+    color: var(--ink-soft);
+    font-style: italic;
+  }
+  .deck-hint b { color: var(--gold-strong); font-style: normal; font-weight: 600; }
+  .deck-hint span { color: var(--ink-faint); }
+  .deck-cards { position: relative; }
+
+  .deck-card {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: var(--cw, 64px);
+    aspect-ratio: 330 / 565;
+    padding: 0;
+    border: 2px solid var(--night-2);
+    border-radius: 6px;
+    background:
+      repeating-conic-gradient(from 0deg at 50% 50%, #e8c8791c 0 10deg, transparent 10deg 20deg),
+      radial-gradient(circle at 50% 50%, var(--plum-2), var(--night-2) 80%);
+    outline: 1px solid var(--gold-dim);
+    outline-offset: -5px;
+    box-shadow: 0 4px 12px #0009;
+    transform: translate(var(--x), var(--y)) rotate(var(--r));
+    transition: transform .7s var(--ease-out) calc(var(--k) * 6ms), translate .2s, box-shadow .2s, opacity .3s;
+  }
+  .deck-card:disabled { cursor: default; }
+  .deck.is-spread .deck-card:not(:disabled):hover,
+  .deck.is-spread .deck-card:not(:disabled):focus-visible {
+    translate: 0 -12px;
+    z-index: 100;
+    box-shadow: 0 10px 24px #000c, 0 0 18px #e8c87966;
+    outline-color: var(--gold);
+  }
+  .deck-card.is-taken { opacity: 0; }
+  .deck.is-riffling .deck-card:nth-child(odd) { animation: riffle-l .5s ease-in-out 2 alternate; }
+  .deck.is-riffling .deck-card:nth-child(even) { animation: riffle-r .5s ease-in-out 2 alternate; }
+  .deck-card.fly {
+    position: fixed;
+    z-index: 1000;
+    margin: 0;
+    pointer-events: none;
+    transition: none;
+  }
 
   /* The reader */
   .reader {
@@ -357,6 +434,9 @@
   @keyframes deal {
     from { opacity: 0; transform: translateY(24px) scale(.94); }
   }
+  @keyframes riffle-l { to { translate: -70px -6px; } }
+  @keyframes riffle-r { to { translate: 70px 6px; } }
+  @keyframes glow { to { box-shadow: 0 0 40px #e8c87955, inset 0 0 36px #e8c8792e; } }
   @keyframes blink {
     50% { opacity: 0; }
   }
@@ -364,5 +444,7 @@
   @media (prefers-reduced-motion: reduce) {
     .slot, .slot-text, .card-inner { animation: none; transition: none; }
     .reading.is-streaming > :last-child::after { animation: none; }
+    .deck-card, .deck { transition: none; animation: none !important; }
+    .slot.is-next .card::before { animation: none; }
   }
 }
