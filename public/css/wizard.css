@@ -1,0 +1,133 @@
+/* The three-step wizard: step tabs, step content, tone cards, Back/Next, and the summary it folds into after a draw. */
+
+.wizard { max-inline-size: 760px; gap: 1.5rem; }
+/* Let grid children shrink below their content width, so nothing overflows on phones. */
+.wizard > * { min-inline-size: 0; }
+
+/* Step tabs: 1 Question · 2 Reader · 3 Cards */
+.wizard-steps {
+  display: flex;
+  justify-content: center;
+  gap: .25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+.wizard-steps li { display: flex; align-items: center; }
+.wizard-steps li + li::before {
+  content: "";
+  inline-size: clamp(1rem, 5vw, 2.5rem);
+  block-size: 1px;
+  margin-inline: .25rem;
+  background: var(--line);
+}
+.wizard-steps button {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .3rem .6rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink-faint);
+  font-size: .9rem;
+  letter-spacing: .04em;
+}
+.wizard-steps .step-number {
+  display: grid;
+  place-items: center;
+  inline-size: 1.6rem;
+  block-size: 1.6rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  font-size: .8rem;
+}
+.wizard-steps button:hover { color: var(--ink); }
+.wizard-steps button.is-done { color: var(--ink-soft); }
+.wizard-steps button.is-done .step-number { border-color: var(--gold-dim); color: var(--gold); }
+.wizard-steps button[aria-current="step"] { color: var(--ink); }
+.wizard-steps button[aria-current="step"] .step-number {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: #1a1033;
+  font-weight: 600;
+}
+.wizard[data-state="summary"] .wizard-steps { display: none; }
+
+/* One step */
+.step { display: grid; gap: 1.25rem; animation: step-in .35s var(--ease-out); }
+.step-title {
+  font-family: var(--serif-display);
+  font-weight: 500;
+  font-size: clamp(1.4rem, 4vw, 1.8rem);
+  text-align: center;
+  color: var(--ink);
+}
+.step-title:focus { outline: none; }
+.step-hint { margin-block-start: -.5rem; color: var(--ink-faint); font-size: .9rem; }
+
+/* Tone choice cards */
+.tones {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+  gap: .75rem;
+}
+.tone {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: .35rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: #0004;
+  cursor: pointer;
+  transition: border-color .2s, background .2s, box-shadow .2s;
+}
+.tone input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.tone:hover { border-color: var(--gold-dim); }
+.tone:has(input:checked) {
+  border-color: var(--gold);
+  background: linear-gradient(180deg, #e8c8791f, #e8c8790a);
+  box-shadow: 0 0 24px #e8c8791f;
+}
+.tone:has(input:focus-visible) { outline: 2px solid var(--gold-strong); outline-offset: 2px; }
+.tone-name { font-family: var(--serif-display); font-size: 1.2rem; font-weight: 600; color: var(--ink); }
+.tone:has(input:checked) .tone-name { color: var(--gold-strong); }
+.tone-blurb { font-size: .9rem; color: var(--ink-soft); line-height: 1.4; }
+.tone-sample { font-size: .88rem; font-style: italic; color: var(--ink-faint); line-height: 1.4; }
+
+/* Back / Next / Draw */
+.wizard-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; }
+.wizard-nav .primary { justify-self: auto; }
+
+/* Summary after a draw */
+.wizard-summary {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: .5rem 1.25rem;
+  margin: 0;
+}
+.wizard-summary dt {
+  font-size: .78rem;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--gold);
+  padding-block-start: .15rem;
+}
+.wizard-summary dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+
+/* Phones: only the current step keeps its name */
+@media (max-width: 480px) {
+  .wizard-steps button:not([aria-current="step"]) .step-name { display: none; }
+  .wizard-steps li + li::before { inline-size: 1rem; }
+}
+
+@keyframes step-in {
+  from { opacity: 0; transform: translateX(12px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step { animation: none; }
+}

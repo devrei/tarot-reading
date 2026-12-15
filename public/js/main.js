@@ -1,26 +1,32 @@
-// Entry point: the question form, spread and mode choices, and the draw.
+// Entry point: wires the wizard's choices to the draw and the reading.
 //
 // Modules:
+//   wizard.js    three-step wizard (Question → Reader → Cards) and summary
+//   tones.js     the reader's tones of voice (shared with the server)
 //   cards.js     deck data and spreads
 //   random.js    cryptographic shuffle and reversal
 //   motion.js    cancellable timers, reduced-motion handling
 //   table.js     slots on the table, flipping cards over
 //   picker.js    Shuffle & pick mode (deck spread face down)
-//   reader.js    AI reader menu and streamed reading
+//   reader.js    AI service menu and the streamed reading
 //   markdown.js  safe formatting of the model's text
 
 import { DECK, SPREADS } from "./cards.js";
 import { cancelPending, reduceMotion } from "./motion.js";
 import { hideDeck, pickFromDeck } from "./picker.js";
 import { isReversed, REVERSED_CHANCE, shuffle } from "./random.js";
-import { loadProviders, resetReader, showReader } from "./reader.js";
+import { loadProviders, resetReader, serviceLabel, startReading } from "./reader.js";
 import { fillSlot, renderSlots, revealAll } from "./table.js";
+import { DEFAULT_TONE, findTone, TONES } from "./tones.js";
+import { setDrawLabels, showSummary } from "./wizard.js";
 
 const $ = (selector) => document.querySelector(selector);
 
 const MODES = { quick: "Quick draw", pick: "Shuffle & pick" };
-const MODE_KEY = "tarot-mode"; // localStorage key; the only thing the page stores
 const DEFAULT_SPREAD = "Past · Present · Future";
+
+// The page remembers only these two choices, in the browser.
+const STORAGE = { mode: "tarot-mode", tone: "tarot-tone" };
 
 /** Adds radio buttons styled as pills. `entries` is [[value, label], …]. */
 function addPills(container, name, entries, checked) {
@@ -34,23 +40,47 @@ function addPills(container, name, entries, checked) {
     container.append(pill);
   }
 }
+
+/** Adds one choice card per tone: name, what to expect, and a sample line. */
+function addToneCards(container, checked) {
+  for (const tone of TONES) {
+    const card = document.createElement("label");
+    card.className = "tone";
+    card.innerHTML = `
+      <input type="radio" name="tone">
+      <span class="tone-name"></span>
+      <span class="tone-blurb"></span>
+      <q class="tone-sample"></q>`;
+    card.querySelector("input").value = tone.id;
+    card.querySelector("input").checked = tone.id === checked;
+    card.querySelector(".tone-name").textContent = tone.name;
+    card.querySelector(".tone-blurb").textContent = tone.blurb;
+    card.querySelector(".tone-sample").textContent = tone.sample;
+    container.append(card);
+  }
+}
+
 const chosen = (name) => document.querySelector(`input[name="${name}"]:checked`).value;
 
 addPills($("#spreads"), "spread", Object.keys(SPREADS).map((n) => [n, n]), DEFAULT_SPREAD);
-const savedMode = localStorage.getItem(MODE_KEY);
+const savedMode = localStorage.getItem(STORAGE.mode);
 addPills($("#modes"), "mode", Object.entries(MODES), savedMode in MODES ? savedMode : "quick");
+addToneCards($("#tones"), findTone(localStorage.getItem(STORAGE.tone) || DEFAULT_TONE).id);
 
-// The main button says what will happen next.
-let hasDrawn = false;
-function updateDrawLabel() {
-  const labels = chosen("mode") === "pick" ? ["Shuffle the deck", "Shuffle again"] : ["Draw cards", "Draw again"];
-  $("#draw").textContent = labels[hasDrawn ? 1 : 0];
+// The draw button says what will happen.
+function updateDrawLabels() {
+  setDrawLabels(
+    chosen("mode") === "pick"
+      ? { first: "Shuffle the deck", again: "Shuffle again" }
+      : { first: "Draw cards", again: "Draw again" }
+  );
 }
 $("#modes").onchange = () => {
-  localStorage.setItem(MODE_KEY, chosen("mode"));
-  updateDrawLabel();
+  localStorage.setItem(STORAGE.mode, chosen("mode"));
+  updateDrawLabels();
 };
-updateDrawLabel();
+$("#tones").onchange = () => localStorage.setItem(STORAGE.tone, chosen("tone"));
+updateDrawLabels();
 
 /** Writes "How this reading was made" and returns what the reader is sent. */
 function recordSpread(spread, question, picks, how) {
@@ -82,23 +112,31 @@ $("#ask").onsubmit = (event) => {
   hideDeck();
 
   const spread = chosen("spread");
+  const mode = chosen("mode");
+  const tone = findTone(chosen("tone"));
   const positions = SPREADS[spread];
   const question = $("#question").value.trim();
-  const slots = renderSlots($("#cards"), positions);
-  hasDrawn = true;
-  updateDrawLabel();
 
-  if (chosen("mode") === "pick") {
+  showSummary([
+    ["Question", question || "General reading"],
+    ["Reader", [tone.name, serviceLabel()].filter(Boolean).join(" · ")],
+    ["Cards", `${spread} · ${MODES[mode]}`],
+  ]);
+
+  const slots = renderSlots($("#cards"), positions);
+  const read = (drawn) => startReading(drawn, tone.id);
+
+  if (mode === "pick") {
     pickFromDeck(positions, slots, (picks) => {
       const drawn = recordSpread(spread, question, picks, `spread face down; you chose ${positions.length}`);
-      revealAll(slots, 500, () => showReader(drawn));
+      revealAll(slots, 500, () => read(drawn));
     });
   } else {
     const deck = shuffle(DECK);
     const picks = positions.map((position, i) => ({ position, card: deck[i], reversed: isReversed() }));
     picks.forEach((p, i) => fillSlot(slots[i], p.card, p.reversed));
     const drawn = recordSpread(spread, question, picks, `dealt top ${positions.length}`);
-    revealAll(slots, 700, () => showReader(drawn));
+    revealAll(slots, 700, () => read(drawn));
   }
 
   $("#cards").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });

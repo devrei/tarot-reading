@@ -1,4 +1,4 @@
-/* The reader panel: reader and model menus, and the parchment the reading is written on. */
+/* The reader: AI service menus (shown in the wizard), the reader panel, and the parchment the reading is written on. */
 
 /* The reader */
 .reader {
@@ -10,6 +10,7 @@
   background: linear-gradient(180deg, #ffffff0a, #ffffff03);
 }
 .reader-bar { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
+.reader-who { margin-block-start: .15rem; color: var(--ink-soft); font-size: .92rem; }
 .reader h2 {
   font-family: var(--serif-display);
   font-weight: 500;

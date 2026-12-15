@@ -1,22 +1,27 @@
-// The reader panel: which AI reads the cards, and showing its answer as it
-// arrives. The list of readers comes from the server (GET /api/providers).
+// The AI reader. The AI service and model are chosen in the wizard (step 2);
+// the list of services comes from the server (GET /api/providers). Once the
+// cards are turned over, the reading starts by itself and is shown as it
+// arrives.
 
 import { escapeHtml, renderMarkdown } from "./markdown.js";
+import { findTone } from "./tones.js";
 
 const $ = (selector) => document.querySelector(selector);
 const panel = $("#reader");
+const who = $("#reader-who");
 const providerSelect = $("#provider");
 const modelSelect = $("#model");
 const note = $("#reader-note");
 const output = $("#reading");
-const askButton = $("#read");
+const againButton = $("#read");
 
 let providers = [];
-let currentSpread = null; // set by showReader, sent with each request
+let request = null; // the last spread and tone, resent by "Ask again"
+let run = 0; // bumped on every new request, so a stale stream stops writing
 
 const NO_KEY_HINT = "OpenRouter needs OPENROUTER_API_KEY in .env.";
 
-/** Fills the reader menu. OpenRouter is preferred; Ollama is the fallback. */
+/** Fills the AI service menu. OpenRouter is preferred; Ollama is the fallback. */
 export async function loadProviders() {
   try {
     const response = await fetch("/api/providers");
@@ -37,7 +42,8 @@ export async function loadProviders() {
   if (!usable) {
     $("#reader-controls").hidden = true;
     note.textContent =
-      "No reader is available. Add OPENROUTER_API_KEY to .env and restart the server, or start Ollama on this computer, then reload.";
+      "No AI service is available, so you will see the cards and their meanings without a reading. " +
+      "To add one: put OPENROUTER_API_KEY in .env and restart the server, or start Ollama on this computer.";
     return;
   }
   providerSelect.value = usable.id;
@@ -45,8 +51,10 @@ export async function loadProviders() {
   showModels();
 }
 
+const selectedProvider = () => providers.find((p) => p.id === providerSelect.value && p.available);
+
 function showModels() {
-  const provider = providers.find((p) => p.id === providerSelect.value);
+  const provider = selectedProvider();
   modelSelect.replaceChildren(...provider.models.map((m) => new Option(m, m, m === provider.model, m === provider.model)));
   $("#model-wrap").hidden = provider.models.length < 2;
 
@@ -54,22 +62,42 @@ function showModels() {
   note.textContent =
     provider.id === "ollama"
       ? `Runs on this computer; nothing leaves it.${openrouter && !openrouter.available ? ` ${NO_KEY_HINT}` : ""}`
-      : `Sent to OpenRouter (${provider.model}).`;
+      : "Your question and cards are sent to OpenRouter.";
 }
 
-/** Shows the panel for a newly drawn spread: { spread, question, cards }. */
-export function showReader(spread) {
-  currentSpread = spread;
-  panel.hidden = false;
+/** "OpenRouter · openrouter/free", or null when no service is available. */
+export function serviceLabel() {
+  const provider = selectedProvider();
+  return provider ? `${provider.label} · ${modelSelect.value}` : null;
 }
 
-/** Hides the panel and clears the previous reading. */
+/** Hides the panel and clears the previous reading (a new draw has started). */
 export function resetReader() {
-  currentSpread = null;
+  run++;
+  request = null;
   panel.hidden = true;
   output.hidden = true;
   output.replaceChildren();
-  askButton.textContent = "Ask the reader";
+  againButton.hidden = true;
+}
+
+/**
+ * Opens the panel for a drawn spread ({ spread, question, cards }) and starts
+ * the reading in the chosen tone.
+ */
+export function startReading(spread, toneId) {
+  const tone = findTone(toneId);
+  const service = serviceLabel();
+  panel.hidden = false;
+  who.textContent = service ? `${tone.name} · ${service}` : tone.name;
+
+  if (!service) {
+    output.hidden = false;
+    setOutput("error", "<p>No AI service is available, so there is no reading this time. The cards and their meanings are above.</p>");
+    return;
+  }
+  request = { ...spread, tone: tone.id, provider: providerSelect.value, model: modelSelect.value };
+  ask();
 }
 
 function setOutput(state, html) {
@@ -77,18 +105,20 @@ function setOutput(state, html) {
   output.innerHTML = html;
 }
 
-/** Sends the spread to the server and renders the answer as it streams in. */
+/** Sends the request to the server and renders the answer as it streams in. */
 async function ask() {
-  if (!currentSpread) return;
+  if (!request) return;
+  const thisRun = ++run;
+  const current = () => thisRun === run;
   output.hidden = false;
   setOutput("waiting", "<p>The reader is studying your cards…</p>");
-  askButton.disabled = true;
+  againButton.hidden = true;
 
   try {
     const response = await fetch("/api/reading", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...currentSpread, provider: providerSelect.value, model: modelSelect.value }),
+      body: JSON.stringify(request),
     });
     if (!response.ok) {
       const data = await response.json().catch(() => ({}));
@@ -101,18 +131,20 @@ async function ask() {
     for (;;) {
       const { done, value } = await stream.read();
       if (done) break;
+      if (!current()) return stream.cancel();
       text += decoder.decode(value, { stream: true });
       if (text.trim()) setOutput("streaming", renderMarkdown(text));
     }
+    if (!current()) return;
     if (!text.trim()) throw new Error("The model returned no text. Try again.");
     setOutput("", renderMarkdown(text));
   } catch (error) {
+    if (!current()) return;
     const message = error instanceof TypeError ? "Could not reach the server." : error.message;
     setOutput("error", `<p>${escapeHtml(message)}</p>`);
   } finally {
-    askButton.disabled = false;
-    askButton.textContent = "Ask again";
+    if (current()) againButton.hidden = false;
   }
 }
 
-askButton.onclick = ask;
+againButton.onclick = ask;

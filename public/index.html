@@ -16,24 +16,69 @@
   <header class="masthead">
     <p class="ornament" aria-hidden="true">✦ ☾ ✦</p>
     <h1>Tarot Reading</h1>
-    <p class="lede">Hold a question in mind, choose a spread, and draw.</p>
+    <p class="lede">Ask a question, choose your reader, and draw.</p>
   </header>
 
   <main>
-    <form class="ask" id="ask">
-      <label class="field">
-        <span class="field-label">Your question <em>(optional)</em></span>
-        <textarea id="question" rows="2" maxlength="300" placeholder="What should I focus on this month?"></textarea>
-      </label>
-      <fieldset class="spreads">
-        <legend class="field-label">Spread</legend>
-        <div class="pills" id="spreads"></div>
-      </fieldset>
-      <fieldset class="spreads">
-        <legend class="field-label">Mode</legend>
-        <div class="pills" id="modes"></div>
-      </fieldset>
-      <button class="primary" id="draw" type="submit">Draw cards</button>
+    <!-- Three-step wizard. After a draw it folds into a one-line summary. -->
+    <form class="ask wizard" id="ask" data-state="step">
+      <ol class="wizard-steps" id="wizard-steps">
+        <li><button type="button" data-goto="0" aria-label="Step 1: Question"><span class="step-number">1</span> <span class="step-name">Question</span></button></li>
+        <li><button type="button" data-goto="1" aria-label="Step 2: Reader"><span class="step-number">2</span> <span class="step-name">Reader</span></button></li>
+        <li><button type="button" data-goto="2" aria-label="Step 3: Cards"><span class="step-number">3</span> <span class="step-name">Cards</span></button></li>
+      </ol>
+
+      <section class="step" aria-labelledby="step-question">
+        <h2 class="step-title" id="step-question" tabindex="-1">What would you like to ask?</h2>
+        <label class="field">
+          <span class="field-label">Your question <em>(optional)</em></span>
+          <textarea id="question" rows="2" maxlength="300" placeholder="What should I focus on this month?"></textarea>
+        </label>
+        <p class="step-hint">Leave it empty for a general reading.</p>
+      </section>
+
+      <section class="step" aria-labelledby="step-reader" hidden>
+        <h2 class="step-title" id="step-reader" tabindex="-1">Who reads your cards?</h2>
+        <fieldset class="choice-group">
+          <legend class="field-label">Tone</legend>
+          <div class="tones" id="tones"></div>
+        </fieldset>
+        <fieldset class="choice-group">
+          <legend class="field-label">AI service</legend>
+          <div class="reader-controls" id="reader-controls">
+            <label class="select">
+              <span class="visually-hidden">AI service</span>
+              <select id="provider"></select>
+            </label>
+            <label class="select" id="model-wrap">
+              <span class="visually-hidden">Model</span>
+              <select id="model"></select>
+            </label>
+          </div>
+          <p class="reader-note" id="reader-note">Looking for AI services…</p>
+        </fieldset>
+      </section>
+
+      <section class="step" aria-labelledby="step-cards" hidden>
+        <h2 class="step-title" id="step-cards" tabindex="-1">How should the cards be drawn?</h2>
+        <fieldset class="choice-group">
+          <legend class="field-label">Spread</legend>
+          <div class="pills" id="spreads"></div>
+        </fieldset>
+        <fieldset class="choice-group">
+          <legend class="field-label">Mode</legend>
+          <div class="pills" id="modes"></div>
+        </fieldset>
+      </section>
+
+      <dl class="wizard-summary" id="summary" hidden></dl>
+
+      <div class="wizard-nav">
+        <button class="secondary" id="back" type="button">Back</button>
+        <button class="secondary" id="change" type="button" hidden>Change</button>
+        <button class="primary" id="next" type="button">Next</button>
+        <button class="primary" id="draw" type="submit" hidden>Draw cards</button>
+      </div>
     </form>
 
     <section class="table" id="cards" aria-live="polite"></section>
@@ -45,26 +90,18 @@
 
     <section class="reader" id="reader" hidden>
       <div class="reader-bar">
-        <h2>The reader</h2>
-        <div class="reader-controls" id="reader-controls">
-          <label class="select">
-            <span class="visually-hidden">Reader</span>
-            <select id="provider"></select>
-          </label>
-          <label class="select" id="model-wrap">
-            <span class="visually-hidden">Model</span>
-            <select id="model"></select>
-          </label>
-          <button class="primary" id="read" type="button">Ask the reader</button>
+        <div>
+          <h2>The reader</h2>
+          <p class="reader-who" id="reader-who"></p>
         </div>
+        <button class="secondary" id="read" type="button" hidden>Ask again</button>
       </div>
-      <p class="reader-note" id="reader-note"></p>
       <article class="reading" id="reading" hidden></article>
     </section>
 
     <details class="how">
       <summary>How this reading was made</summary>
-      <pre id="log">Press “Draw cards”.</pre>
+      <pre id="log">Nothing drawn yet.</pre>
     </details>
   </main>
 

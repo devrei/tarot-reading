@@ -1,4 +1,4 @@
-/* Question form: text box, spread and mode pills, and the main gold button (also used by the reader). */
+/* Form parts: the panel, text box, choice groups and pills, and the gold primary and outlined secondary buttons. */
 
 /* Question form */
 .ask {
@@ -32,7 +32,7 @@ textarea {
 textarea::placeholder { color: var(--ink-faint); }
 textarea:focus { border-color: var(--gold-dim); }
 
-.spreads { display: grid; gap: .5rem; }
+.choice-group { display: grid; gap: .5rem; }
 .pills { display: flex; flex-wrap: wrap; gap: .5rem; }
 .pill { position: relative; }
 .pill input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
@@ -65,3 +65,14 @@ button { cursor: pointer; }
 .primary:hover { transform: translateY(-1px); box-shadow: 0 10px 30px #e8c87955; }
 .primary:active { transform: translateY(0); }
 .primary:disabled { filter: grayscale(.6) brightness(.7); cursor: progress; transform: none; }
+
+.secondary {
+  padding: .65rem 1.4rem;
+  border: 1px solid var(--gold-dim);
+  border-radius: 999px;
+  background: none;
+  color: var(--gold);
+  letter-spacing: .04em;
+  transition: background .2s, color .2s;
+}
+.secondary:hover { background: var(--gold-dim); color: var(--ink); }

@@ -14,6 +14,7 @@
 
 @import url("page.css") layer(components);
 @import url("form.css") layer(components);
+@import url("wizard.css") layer(components);
 @import url("table.css") layer(components);
 @import url("deck.css") layer(components);
 @import url("reader.css") layer(components);
