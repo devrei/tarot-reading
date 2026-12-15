@@ -10,6 +10,8 @@
 //   picker.js    Shuffle & pick mode (deck spread face down)
 //   reader.js    AI service menu and the streamed reading
 //   markdown.js  safe formatting of the model's text
+//   share-link.js   cards packed into a share URL, and read back
+//   share-dialog.js copy link, social sites, device share menu
 
 import { DECK, SPREADS } from "./cards.js";
 import { cancelPending, reduceMotion } from "./motion.js";
@@ -18,7 +20,9 @@ import { isReversed, REVERSED_CHANCE, shuffle } from "./random.js";
 import { loadProviders, resetReader, serviceLabel, startReading } from "./reader.js";
 import { fillSlot, renderSlots, revealAll } from "./table.js";
 import { DEFAULT_TONE, findTone, TONES } from "./tones.js";
-import { setDrawLabels, showSummary } from "./wizard.js";
+import { openShareDialog } from "./share-dialog.js";
+import { decodeSpread, describeShared, encodeSpread } from "./share-link.js";
+import { goTo, setDrawLabels, showSummary } from "./wizard.js";
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -105,11 +109,48 @@ function recordSpread(spread, question, picks, how) {
   };
 }
 
+// ---- Sharing ----
+let lastDraw = null; // { spread, picks } of the most recent draw
+
+function enableSharing(spread, picks) {
+  lastDraw = { spread, picks };
+  $("#share").hidden = false;
+}
+
+$("#share").onclick = () => {
+  if (!lastDraw) return;
+  const url = `${location.origin}/?${encodeSpread(lastDraw.spread, lastDraw.picks)}`;
+  openShareDialog(url, describeShared(lastDraw.spread, lastDraw.picks));
+};
+
+/** Opened from a share link: show those cards instead of the wizard. */
+function showSharedSpread(shared) {
+  $("#ask").hidden = true;
+  $("#shared").hidden = false;
+  $("#shared-title").textContent = shared.spread;
+  const slots = renderSlots($("#cards"), shared.positions);
+  shared.picks.forEach((p, i) => fillSlot(slots[i], p.card, p.reversed));
+  recordSpread(shared.spread, "", shared.picks, "opened from a share link");
+  revealAll(slots, 600, () => {});
+}
+
+$("#shared-own").onclick = () => {
+  history.replaceState(null, "", "/");
+  cancelPending();
+  $("#shared").hidden = true;
+  $("#ask").hidden = false;
+  $("#cards").replaceChildren();
+  $("#log").textContent = "Nothing drawn yet.";
+  goTo(0);
+};
+
+// ---- Drawing ----
 $("#ask").onsubmit = (event) => {
   event.preventDefault();
   cancelPending(); // stop any animation left from the previous draw
   resetReader();
   hideDeck();
+  $("#share").hidden = true;
 
   const spread = chosen("spread");
   const mode = chosen("mode");
@@ -124,22 +165,29 @@ $("#ask").onsubmit = (event) => {
   ]);
 
   const slots = renderSlots($("#cards"), positions);
-  const read = (drawn) => startReading(drawn, tone.id);
+  // Once every card is face up: offer sharing and start the reading.
+  const afterReveal = (picks, drawn) => () => {
+    enableSharing(spread, picks);
+    startReading(drawn, tone.id);
+  };
 
   if (mode === "pick") {
     pickFromDeck(positions, slots, (picks) => {
       const drawn = recordSpread(spread, question, picks, `spread face down; you chose ${positions.length}`);
-      revealAll(slots, 500, () => read(drawn));
+      revealAll(slots, 500, afterReveal(picks, drawn));
     });
   } else {
     const deck = shuffle(DECK);
     const picks = positions.map((position, i) => ({ position, card: deck[i], reversed: isReversed() }));
     picks.forEach((p, i) => fillSlot(slots[i], p.card, p.reversed));
     const drawn = recordSpread(spread, question, picks, `dealt top ${positions.length}`);
-    revealAll(slots, 700, () => read(drawn));
+    revealAll(slots, 700, afterReveal(picks, drawn));
   }
 
   $("#cards").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
 };
 
 loadProviders();
+
+const shared = decodeSpread(location.search);
+if (shared) showSharedSpread(shared);

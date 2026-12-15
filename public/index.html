@@ -61,6 +61,16 @@
   </header>
 
   <main>
+    <noscript><p class="noscript">This page needs JavaScript to shuffle and draw the cards.</p></noscript>
+
+    <!-- Shown instead of the wizard when the page is opened from a share link. -->
+    <section class="ask shared" id="shared" hidden aria-labelledby="shared-title">
+      <p class="field-label">A shared spread</p>
+      <h2 class="step-title" id="shared-title" tabindex="-1"></h2>
+      <p class="step-hint">Someone shared these cards with you. Their question and reading are not part of the link.</p>
+      <button class="primary" id="shared-own" type="button">Draw your own</button>
+    </section>
+
     <!-- Three-step wizard. After a draw it folds into a one-line summary. -->
     <form class="ask wizard" id="ask" data-state="step">
       <ol class="wizard-steps" id="wizard-steps">
@@ -135,10 +145,30 @@
           <h2>The reader</h2>
           <p class="reader-who" id="reader-who"></p>
         </div>
-        <button class="secondary" id="read" type="button" hidden>Ask again</button>
+        <div class="reader-actions">
+          <button class="secondary" id="share" type="button" hidden>Share spread</button>
+          <button class="secondary" id="read" type="button" hidden>Ask again</button>
+        </div>
       </div>
       <article class="reading" id="reading" hidden></article>
     </section>
+
+    <dialog class="share-dialog" id="share-dialog" aria-labelledby="share-title">
+      <div class="share-body">
+        <h2 id="share-title">Share this spread</h2>
+        <p class="share-note">The link opens the same cards. Your question and the AI reading are not included.</p>
+        <div class="share-copy">
+          <label class="visually-hidden" for="share-link">Share link</label>
+          <input id="share-link" type="url" readonly>
+          <button class="primary" id="share-copy" type="button" autofocus>Copy link</button>
+        </div>
+        <ul class="share-sites" id="share-sites" aria-label="Share on"></ul>
+        <div class="share-actions">
+          <button class="secondary" id="share-device" type="button" hidden>More options…</button>
+          <button class="secondary" id="share-close" type="button">Close</button>
+        </div>
+      </div>
+    </dialog>
 
     <details class="how">
       <summary>How this reading was made</summary>

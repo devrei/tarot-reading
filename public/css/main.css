@@ -18,4 +18,5 @@
 @import url("table.css") layer(components);
 @import url("deck.css") layer(components);
 @import url("reader.css") layer(components);
+@import url("share.css") layer(components);
 @import url("faq.css") layer(components);

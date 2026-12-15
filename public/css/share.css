@@ -1,0 +1,71 @@
+/* Sharing: the Share spread button's row, the share dialog, and the banner shown when the page is opened from a share link. */
+
+.reader-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+/* Banner for a shared spread (replaces the wizard) */
+.shared { text-align: center; justify-items: center; gap: .75rem; }
+.shared .step-hint { margin: 0; }
+
+/* Share dialog */
+.share-dialog {
+  inline-size: min(92vw, 520px);
+  padding: 0;
+  border: 1px solid var(--gold-dim);
+  border-radius: var(--radius-l);
+  background: linear-gradient(180deg, var(--plum), var(--night-2));
+  color: var(--ink);
+  box-shadow: 0 30px 80px #000c;
+}
+.share-dialog::backdrop { background: #05021099; backdrop-filter: blur(3px); }
+.share-body { display: grid; gap: 1.1rem; padding: 1.5rem; }
+.share-body h2 {
+  font-family: var(--serif-display);
+  font-weight: 500;
+  font-size: 1.5rem;
+  color: var(--gold);
+}
+.share-note { color: var(--ink-soft); font-size: .92rem; }
+
+.share-copy { display: flex; gap: .5rem; }
+.share-copy input {
+  flex: 1;
+  min-inline-size: 0;
+  padding: .6rem .9rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #0007;
+  color: var(--ink-soft);
+  font-size: .88rem;
+}
+.share-copy .primary { padding-inline: 1.2rem; white-space: nowrap; }
+
+.share-sites {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.share-sites a {
+  display: block;
+  padding: .45rem .95rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: .92rem;
+  transition: background .2s, border-color .2s;
+}
+.share-sites a:hover { border-color: var(--gold); background: var(--gold-dim); }
+
+.share-actions { display: flex; justify-content: flex-end; gap: .5rem; }
+
+.noscript {
+  max-inline-size: 620px;
+  margin: 0 auto 2rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--gold-dim);
+  border-radius: var(--radius-m);
+  text-align: center;
+}
