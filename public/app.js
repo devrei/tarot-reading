@@ -9,7 +9,7 @@ $("#draw").onclick=()=>{
   pos.forEach((p,i)=>{
     const c=deck[i], rev=crypto.getRandomValues(new Uint8Array(1))[0]%4===0; // 25% reversed
     const el=document.createElement("div");el.className="slot";
-    el.innerHTML=`<h3>${p}</h3><div class="card ${rev?"rev":""}" style="animation-delay:${i*.25}s"><span class="n">${c.arcana==="Major"?toRoman(c.num):c.suit[0]}</span><b>${c.name}</b><small>${rev?"Reversed":"Upright"}</small></div><p>${rev?c.rev:c.up}</p>`;
+    el.innerHTML=`<h3>${p}</h3><div class="card ${rev?"rev":""}" style="animation-delay:${i*.25}s"><img src="${c.img}" alt="${c.name}"></div><b class="nm">${c.name}</b> <small>${rev?"Reversed":"Upright"}</small><p>${rev?c.rev:c.up}</p>`;
     out.append(el);
     steps.push(`${i+1}. ${p}: ${c.name}${rev?" (reversed)":""}`);
   });

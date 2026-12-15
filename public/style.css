@@ -10,3 +10,4 @@ button{background:#f3d98b;color:#120a24;cursor:pointer}
 @keyframes in{from{opacity:0;transform:translateY(20px) scale(.9)}}
 .card.rev{animation-name:inr}@keyframes inr{from{opacity:0;transform:rotate(180deg) translateY(20px) scale(.9)}}
 details{max-width:600px;margin:auto;text-align:left}pre{white-space:pre-wrap;background:#1b0f38;padding:1rem;border-radius:8px}
+.card{height:auto;border:0;background:none;display:block}.card img{width:100%;border-radius:8px;box-shadow:0 4px 18px #000a}.nm{display:block;margin-top:.5rem}
