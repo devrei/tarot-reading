@@ -19,6 +19,8 @@ It has no dependencies and no build step: a Node.js server using only built-in m
   - OpenRouter is the main AI service.
   - Local Ollama is offered when it is running. Its readings stream in as they are written.
 - **A record of every draw** under "How this reading was made".
+- **Sharing:** a link that opens the same cards for someone else, with copy-link, X, Bluesky, Facebook, LinkedIn, Reddit, WhatsApp, email and the device's own share menu. The question and the AI reading are never put in the link.
+- **Link previews and basic SEO:** favicon and home-screen icons, a 1200×630 preview image, Open Graph and Twitter/X tags, structured data, `robots.txt` and `sitemap.xml`.
 - **Works on phones,** and respects the device's reduced-motion setting.
 
 ![Step 2 of the wizard: choosing the reader's tone and AI service](docs/screenshots/choose-reader.jpg)
@@ -53,6 +55,7 @@ All settings are optional and can go in `.env`:
 | `OLLAMA_URL` | `http://127.0.0.1:11434` | |
 | `OLLAMA_MODEL` | first installed model | Preferred model; others can be chosen on the page |
 | `PORT` | `8080` | |
+| `SITE_URL` | from the request | Public address, e.g. `https://tarot.example.com`. Set it in production so link previews, canonical links and the sitemap use the right address. |
 
 ## How it is organised
 
@@ -61,7 +64,8 @@ server/
   index.js            HTTP server and routes
   config.js           settings from the environment
   http.js             JSON helpers and HttpError
-  static.js           serves public/, refuses paths outside it
+  static.js           serves public/, refuses paths outside it,
+                      fills in %SITE_URL% in pages, robots.txt and sitemap
   prompt.js           what the AI reader is told (rules + tone)
   readers/
     index.js          list of readers; how to add one
@@ -81,9 +85,15 @@ public/
     reader.js         AI service menu and streamed reading
     markdown.js       safe formatting of the model's text
     motion.js         cancellable timers, reduced motion
+    share-link.js     cards packed into a share URL, and read back
+    share-dialog.js   copy link, social sites, device share menu
   css/                plain CSS, one file per part of the page
     main.css          cascade-layer order and imports
   cards/              card images
+  icons/              favicon PNGs and home-screen icons
+  images/             link-preview image (1200×630)
+  favicon.svg         the icon; the PNGs are rendered from it
+  site.webmanifest, robots.txt, sitemap.xml
 test/                 node --test
 ```
 
@@ -102,10 +112,15 @@ Create a module in `server/readers/` that exports `id`, `label`, `status()` and 
 
 Add an entry to `TONES` in [`public/js/tones.js`](public/js/tones.js) with an `id`, `name`, `blurb`, `sample` line and the `voice` instruction for the model. The page and the server both pick it up.
 
+### Share links
+
+`/?spread=1&cards=12,40r,3` opens a spread directly: `spread` is the position of the spread in `SPREADS`, and `cards` are positions in `DECK` in spread order, with `r` for reversed. Links that are malformed or don't match a spread are ignored and the wizard is shown.
+
 ## Running it on a public server
 
 The server is made for running on your own computer. Before putting it online:
 
+- Set `SITE_URL` to the public address, so link previews and the sitemap point to it.
 - Anyone who can reach the page can spend your OpenRouter credit. Use a key with a spending limit, and consider adding rate limiting or a login in front of it.
 - The Ollama reader passes requests to the Ollama on the server's machine. Leave Ollama off there unless you mean to offer it.
 
