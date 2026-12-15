@@ -4,7 +4,32 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0d0820">
   <title>Technology FAQ · Tarot Reading</title>
+  <meta name="description" content="How the Tarot Reading demo is built: a dependency-free Node.js server, plain JavaScript and CSS, a cryptographic shuffle, and AI readings through OpenRouter or local Ollama.">
+  <link rel="canonical" href="%SITE_URL%/faq.html">
+
+  <!-- Icons -->
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+
+  <!-- Link previews (Open Graph, used by most apps; Twitter/X card) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Tarot Reading">
+  <meta property="og:title" content="Technology FAQ · Tarot Reading">
+  <meta property="og:description" content="How the Tarot Reading demo is built: a dependency-free Node.js server, plain JavaScript and CSS, a cryptographic shuffle, and AI readings through OpenRouter or local Ollama.">
+  <meta property="og:url" content="%SITE_URL%/faq.html">
+  <meta property="og:image" content="%SITE_URL%/images/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Three tarot cards fanned out beside the words Tarot Reading">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Technology FAQ · Tarot Reading">
+  <meta name="twitter:description" content="How the Tarot Reading demo is built: a dependency-free Node.js server, plain JavaScript and CSS, a cryptographic shuffle, and AI readings through OpenRouter or local Ollama.">
+  <meta name="twitter:image" content="%SITE_URL%/images/og-image.jpg">
+
   <link rel="stylesheet" href="css/main.css">
 </head>
 <body>
@@ -68,6 +93,11 @@
     <section>
       <h2>What data leaves my device?</h2>
       <p>When the cards are turned over, your question, the drawn cards and your chosen tone go to the server, which passes them to the AI service you chose. With Local Ollama they stay on that computer. Nothing is saved on the server. The page stores only your chosen mode and tone, in your browser.</p>
+    </section>
+
+    <section>
+      <h2>What does a share link contain?</h2>
+      <p>Only the spread and the cards, for example <code>?spread=1&amp;cards=12,40r,3</code>: card numbers in the deck, with <code>r</code> for reversed. Opening it shows the same cards and their meanings. Your question and the AI reading are never part of the link. The social buttons are plain links to each site's share page, so no social-media scripts are loaded and nothing is sent until you click one.</p>
     </section>
 
     <section>
