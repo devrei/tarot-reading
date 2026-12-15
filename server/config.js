@@ -14,7 +14,8 @@ export const config = {
   ).replace(/\/$/, ""),
 
   openrouter: {
-    apiKey: process.env.OPENROUTER_API_KEY || "",
+    // Trimmed: a key pasted with a stray space or line break still works.
+    apiKey: (process.env.OPENROUTER_API_KEY || "").trim(),
     model: process.env.OPENROUTER_MODEL || "openrouter/free",
     url: "https://openrouter.ai/api/v1/chat/completions",
   },
