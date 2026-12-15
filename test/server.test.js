@@ -1,0 +1,57 @@
+import assert from "node:assert/strict";
+import path from "node:path";
+import { test } from "node:test";
+
+import { buildMessages, describeSpread, SYSTEM_PROMPT } from "../server/prompt.js";
+import { resolvePath } from "../server/static.js";
+
+const root = path.resolve("public");
+
+test("static files resolve inside public/", () => {
+  assert.equal(resolvePath(root, "/"), path.join(root, "index.html"));
+  assert.equal(resolvePath(root, "/css/main.css?v=2"), path.join(root, "css/main.css"));
+  assert.equal(resolvePath(root, "/cards/Cups%2001.jpg"), path.join(root, "cards/Cups 01.jpg"));
+});
+
+test("no request path reaches a file outside public/", () => {
+  const attempts = ["/../server/config.js", "/%2e%2e/.env", "/..%2f.env", "/..%2f..%2fetc/passwd", "/cards/..%5c..%5c.env"];
+  for (const url of attempts) {
+    const file = resolvePath(root, url);
+    // Either refused, or normalised to a path that stays inside public/.
+    assert.ok(file === null || file.startsWith(root + path.sep), `${url} → ${file}`);
+  }
+  assert.equal(resolvePath(root, "/..%2f.env"), null);
+  assert.equal(resolvePath(root, "/%E0%A4%A"), null); // malformed encoding
+});
+
+test("the prompt lists every card with its position", () => {
+  const text = describeSpread({
+    spread: "Past · Present · Future",
+    question: "  What should I focus on?  ",
+    cards: [
+      { position: "Past", name: "The Star", reversed: false, meaning: "hope" },
+      { position: "Present", name: "The Tower", reversed: true, meaning: "avoiding disaster" },
+    ],
+  });
+  assert.equal(
+    text,
+    "Spread: Past · Present · Future\nQuestion: What should I focus on?\nCards:\n" +
+      "- Past: The Star - hope\n- Present: The Tower (reversed) - avoiding disaster"
+  );
+});
+
+test("the prompt handles a missing question and caps long input", () => {
+  const text = describeSpread({
+    spread: "One card",
+    cards: Array.from({ length: 50 }, () => ({ position: "x", name: "y", meaning: "z".repeat(5000) })),
+  });
+  assert.ok(text.includes("Question: (none, general reading)"));
+  assert.equal(text.split("\n").filter((l) => l.startsWith("- ")).length, 10);
+  assert.ok(text.length < 3000);
+});
+
+test("messages start with the system prompt", () => {
+  const [system, user] = buildMessages({ spread: "One card", cards: [] });
+  assert.deepEqual(system, { role: "system", content: SYSTEM_PROMPT });
+  assert.equal(user.role, "user");
+});
