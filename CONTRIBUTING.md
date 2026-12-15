@@ -21,5 +21,6 @@ Add a test in `test/` for logic that can run without a browser, such as deck dat
 ## Ideas that fit
 
 - More spreads (add them to `SPREADS` in `public/js/cards.js`).
-- Another AI reader (see "Adding a reader" in the README).
+- Another AI service (see "Adding a reader" in the README).
+- More reader tones (see "Adding a tone" in the README).
 - Translations of the card meanings.

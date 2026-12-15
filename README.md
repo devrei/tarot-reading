@@ -8,16 +8,20 @@ It has no dependencies and no build step: a Node.js server using only built-in m
 
 ## Features
 
+- **A three-step wizard:** your question, then your reader, then your cards. You know what you will get before you draw.
+- **Five reader tones:** Gentle guide, Straight talker, Old-world mystic, Playful friend and Practical coach. Each choice shows a sample line in that voice.
 - **Three spreads:** One card; Past · Present · Future; Situation · Challenge · Advice.
 - **Two ways to draw:**
   - *Quick draw* deals the cards for you.
   - *Shuffle & pick* riffles the deck, spreads all 78 cards face down, and lets you choose each card.
 - **The full Rider–Waite–Smith deck,** with upright and reversed meanings. Each card has a 1 in 4 chance of coming up reversed.
-- **An AI reader,** which interprets each position and then sums up the spread:
-  - OpenRouter is the main reader.
+- **An AI reading that starts by itself** once the cards are turned over. It interprets each position, then sums up the spread:
+  - OpenRouter is the main AI service.
   - Local Ollama is offered when it is running. Its readings stream in as they are written.
 - **A record of every draw** under "How this reading was made".
 - **Works on phones,** and respects the device's reduced-motion setting.
+
+![Step 2 of the wizard: choosing the reader's tone and AI service](docs/screenshots/choose-reader.jpg)
 
 ![Shuffle & pick: one card placed, the rest of the deck spread face down](docs/screenshots/shuffle-and-pick.jpg)
 
@@ -58,7 +62,7 @@ server/
   config.js           settings from the environment
   http.js             JSON helpers and HttpError
   static.js           serves public/, refuses paths outside it
-  prompt.js           what the AI reader is told
+  prompt.js           what the AI reader is told (rules + tone)
   readers/
     index.js          list of readers; how to add one
     openrouter.js
@@ -67,12 +71,14 @@ public/
   index.html          the reading page
   faq.html            Technology FAQ
   js/                 ES modules, loaded straight by the browser
-    main.js           form, spread and mode, the draw
+    main.js           wires the choices to the draw and reading
+    wizard.js         Question → Reader → Cards steps and summary
+    tones.js          reader tones (also read by the server)
     cards.js          deck data and spreads
     random.js         cryptographic shuffle
     table.js          slots and card flips
     picker.js         Shuffle & pick
-    reader.js         reader menu and streamed reading
+    reader.js         AI service menu and streamed reading
     markdown.js       safe formatting of the model's text
     motion.js         cancellable timers, reduced motion
   css/                plain CSS, one file per part of the page
@@ -86,11 +92,15 @@ test/                 node --test
 | Endpoint | |
 | --- | --- |
 | `GET /api/providers` | Readers the page can offer: `{ providers: [{ id, label, available, models, model }] }` |
-| `POST /api/reading` | Body `{ spread, question, cards, provider, model }`. Answers with the reading as plain text, streamed when the reader supports it. Errors come back as `{ error }` JSON with a 4xx or 5xx status. |
+| `POST /api/reading` | Body `{ spread, question, cards, tone, provider, model }`. `tone` is an id from `tones.js`; unknown ids get the default tone. Answers with the reading as plain text, streamed when the reader supports it. Errors come back as `{ error }` JSON with a 4xx or 5xx status. |
 
 ### Adding a reader
 
 Create a module in `server/readers/` that exports `id`, `label`, `status()` and an async generator `read(messages, model)`, then add it to the list in [`server/readers/index.js`](server/readers/index.js). The page picks it up from `/api/providers`; no front-end change is needed.
+
+### Adding a tone
+
+Add an entry to `TONES` in [`public/js/tones.js`](public/js/tones.js) with an `id`, `name`, `blurb`, `sample` line and the `voice` instruction for the model. The page and the server both pick it up.
 
 ## Running it on a public server
 

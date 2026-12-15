@@ -22,7 +22,7 @@
   <main class="faq">
     <section>
       <h2>What is this?</h2>
-      <p>A small web app: you pick a spread, draw cards, and can ask an AI model to interpret them. It is a demo of a streaming AI feature on a dependency-free web stack. Readings are for reflection and entertainment only.</p>
+      <p>A small web app: in three steps you write a question, choose a reader (a tone of voice and an AI service) and a spread, then draw. Once the cards are turned over, an AI model interprets them in the tone you chose. It is a demo of a streaming AI feature on a dependency-free web stack. Readings are for reflection and entertainment only.</p>
     </section>
 
     <section>
@@ -61,8 +61,13 @@
     </section>
 
     <section>
+      <h2>What do the reader tones change?</h2>
+      <p>Only the voice. Each tone (Gentle guide, Straight talker, Old-world mystic, Playful friend, Practical coach) adds one short style instruction after the shared rules, so the safety rules are the same whichever you pick. The tones are defined once, in <code>public/js/tones.js</code>; the page shows them and the server reads the same file to build the instructions.</p>
+    </section>
+
+    <section>
       <h2>What data leaves my device?</h2>
-      <p>Only when you press “Ask the reader”: your question, the spread and the drawn cards go to the server, which passes them to the reader you chose. With Local Ollama they stay on that computer. Nothing is saved on the server. The page stores only your chosen mode in your browser.</p>
+      <p>When the cards are turned over, your question, the drawn cards and your chosen tone go to the server, which passes them to the AI service you chose. With Local Ollama they stay on that computer. Nothing is saved on the server. The page stores only your chosen mode and tone, in your browser.</p>
     </section>
 
     <section>
