@@ -3,7 +3,7 @@ import path from "node:path";
 import { test } from "node:test";
 
 import { buildMessages, describeSpread, SYSTEM_PROMPT } from "../server/prompt.js";
-import { resolvePath } from "../server/static.js";
+import { resolvePath, siteUrl } from "../server/static.js";
 import { DEFAULT_TONE, findTone } from "../public/js/tones.js";
 
 const root = path.resolve("public");
@@ -63,4 +63,13 @@ test("an unknown or missing tone falls back to the default voice", () => {
   const voice = `Voice: ${findTone(DEFAULT_TONE).voice}`;
   assert.ok(buildMessages({ tone: "shouty" })[0].content.endsWith(voice));
   assert.ok(buildMessages({})[0].content.endsWith(voice));
+});
+
+test("the site address comes from a plain Host header, or falls back to localhost", () => {
+  const req = (host) => ({ headers: { host } });
+  assert.equal(siteUrl(req("tarot.example.com")), "http://tarot.example.com");
+  assert.equal(siteUrl(req("localhost:8080")), "http://localhost:8080");
+  assert.equal(siteUrl(req("[::1]:8080")), "http://[::1]:8080");
+  assert.match(siteUrl(req('evil.com"><script>')), /^http:\/\/localhost:\d+$/);
+  assert.match(siteUrl(req(undefined)), /^http:\/\/localhost:\d+$/);
 });

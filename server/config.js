@@ -5,6 +5,10 @@
 export const config = {
   port: Number(process.env.PORT) || 8080,
 
+  // Public address of the site, e.g. https://tarot.example.com. Used in link
+  // previews, canonical links and the sitemap. Unset: taken from the request.
+  siteUrl: (process.env.SITE_URL || "").replace(/\/$/, ""),
+
   openrouter: {
     apiKey: process.env.OPENROUTER_API_KEY || "",
     model: process.env.OPENROUTER_MODEL || "openrouter/free",
