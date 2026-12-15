@@ -1,0 +1,12 @@
+body{margin:0;background:#120a24;color:#eadfff;font-family:Georgia,serif;text-align:center;padding:2rem 1rem}
+h1{font-weight:400;letter-spacing:.1em;color:#f3d98b}
+select,button{font:inherit;padding:.6rem 1rem;border-radius:8px;border:1px solid #f3d98b;background:#241545;color:#eadfff}
+button{background:#f3d98b;color:#120a24;cursor:pointer}
+#cards{display:flex;flex-wrap:wrap;gap:2rem;justify-content:center;margin:2rem 0}
+.slot{width:200px}.slot h3{color:#f3d98b;font-weight:400}.slot p{font-size:.9rem;line-height:1.4}
+.card{height:260px;border:2px solid #f3d98b;border-radius:12px;background:linear-gradient(160deg,#3a1f6e,#1b0f38);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.6rem;animation:in .6s both}
+.card.rev{transform:rotate(180deg)}.card.rev b,.card.rev small,.card.rev .n{display:block}
+.n{font-size:2.2rem;color:#f3d98b}small{opacity:.7}
+@keyframes in{from{opacity:0;transform:translateY(20px) scale(.9)}}
+.card.rev{animation-name:inr}@keyframes inr{from{opacity:0;transform:rotate(180deg) translateY(20px) scale(.9)}}
+details{max-width:600px;margin:auto;text-align:left}pre{white-space:pre-wrap;background:#1b0f38;padding:1rem;border-radius:8px}
