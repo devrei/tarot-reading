@@ -1,4 +1,5 @@
-// Tarot Reading server: serves the page from public/ and two small JSON APIs.
+// Tarot Reading server: the pages (pages/), static files (public/) and two
+// small JSON APIs.
 //
 //   GET  /api/providers  readers the page can offer (OpenRouter, local Ollama)
 //   POST /api/reading    { spread, question, cards, tone, provider, model }
@@ -11,6 +12,7 @@ import { fileURLToPath } from "node:url";
 
 import { config } from "./config.js";
 import { HttpError, readJson, sendJson } from "./http.js";
+import { findPage, servePage } from "./pages.js";
 import { buildMessages } from "./prompt.js";
 import { findReader, listReaders } from "./readers/index.js";
 import { serveStatic } from "./static.js";
@@ -42,9 +44,11 @@ const ROUTES = {
 
 const server = http.createServer(async (req, res) => {
   const route = ROUTES[`${req.method} ${req.url}`];
-  if (!route) return serveStatic(PUBLIC_DIR, req, res);
+  const page = !route && findPage(req.url);
   try {
-    await route(req, res);
+    if (route) await route(req, res);
+    else if (page) await servePage(page, req, res);
+    else await serveStatic(PUBLIC_DIR, req, res);
   } catch (error) {
     if (res.headersSent) return res.end(); // failed mid-stream: keep what was sent
     const status = error instanceof HttpError ? error.status : 500;

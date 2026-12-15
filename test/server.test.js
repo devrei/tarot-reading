@@ -3,13 +3,13 @@ import path from "node:path";
 import { test } from "node:test";
 
 import { buildMessages, describeSpread, SYSTEM_PROMPT } from "../server/prompt.js";
-import { resolvePath, siteUrl } from "../server/static.js";
+import { findPage, siteUrl } from "../server/pages.js";
+import { resolvePath } from "../server/static.js";
 import { DEFAULT_TONE, findTone } from "../public/js/tones.js";
 
 const root = path.resolve("public");
 
 test("static files resolve inside public/", () => {
-  assert.equal(resolvePath(root, "/"), path.join(root, "index.html"));
   assert.equal(resolvePath(root, "/css/main.css?v=2"), path.join(root, "css/main.css"));
   assert.equal(resolvePath(root, "/cards/Cups%2001.jpg"), path.join(root, "cards/Cups 01.jpg"));
 });
@@ -65,9 +65,17 @@ test("an unknown or missing tone falls back to the default voice", () => {
   assert.ok(buildMessages({})[0].content.endsWith(voice));
 });
 
+test("pages are found by path, ignoring the query string", () => {
+  assert.ok(findPage("/"));
+  assert.equal(findPage("/?spread=1&cards=1,2,3"), findPage("/"));
+  assert.ok(findPage("/faq.html") && findPage("/robots.txt") && findPage("/sitemap.xml"));
+  assert.equal(findPage("/css/main.css"), undefined);
+});
+
 test("the site address comes from a plain Host header, or falls back to localhost", () => {
-  const req = (host) => ({ headers: { host } });
+  const req = (host, proto) => ({ headers: { host, "x-forwarded-proto": proto } });
   assert.equal(siteUrl(req("tarot.example.com")), "http://tarot.example.com");
+  assert.equal(siteUrl(req("tarot.example.com", "https")), "https://tarot.example.com");
   assert.equal(siteUrl(req("localhost:8080")), "http://localhost:8080");
   assert.equal(siteUrl(req("[::1]:8080")), "http://[::1]:8080");
   assert.match(siteUrl(req('evil.com"><script>')), /^http:\/\/localhost:\d+$/);

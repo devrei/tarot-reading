@@ -6,8 +6,12 @@ export const config = {
   port: Number(process.env.PORT) || 8080,
 
   // Public address of the site, e.g. https://tarot.example.com. Used in link
-  // previews, canonical links and the sitemap. Unset: taken from the request.
-  siteUrl: (process.env.SITE_URL || "").replace(/\/$/, ""),
+  // previews, canonical links and the sitemap. On Vercel it defaults to the
+  // project's production domain; elsewhere, unset means "from the request".
+  siteUrl: (
+    process.env.SITE_URL ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "")
+  ).replace(/\/$/, ""),
 
   openrouter: {
     apiKey: process.env.OPENROUTER_API_KEY || "",

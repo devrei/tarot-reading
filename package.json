@@ -4,6 +4,7 @@
   "description": "Draw tarot cards and have an AI model (OpenRouter or local Ollama) interpret them.",
   "private": true,
   "type": "module",
+  "main": "server/index.js",
   "engines": {
     "node": ">=22"
   },
