@@ -5,10 +5,13 @@ Draw a one- or three-card tarot spread, then ask an AI reader to interpret it.
 ## Run
 
 ```sh
-npm start            # http://localhost:8080
+cp .env.example .env   # then add your OPENROUTER_API_KEY
+npm start              # http://localhost:8080
 ```
 
-No dependencies; needs Node 18 or newer.
+No dependencies; needs Node 22 or newer. `.env` is git-ignored.
+
+The page has a [Technology FAQ](public/faq.html) explaining how it is built.
 
 ## Readers
 
@@ -16,10 +19,10 @@ The page offers whichever readers the server can reach:
 
 | Reader | How to enable |
 | --- | --- |
+| **OpenRouter** (main) | Set `OPENROUTER_API_KEY` in `.env`. Without it, OpenRouter shows as unavailable. |
 | **Local Ollama** | Run [Ollama](https://ollama.com) on the same computer with at least one model pulled. Nothing leaves your machine. |
-| **OpenRouter** | Set `OPENROUTER_API_KEY` before starting the server. |
 
-Optional settings:
+Optional settings (also in `.env`):
 
 | Variable | Default |
 | --- | --- |
