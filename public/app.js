@@ -268,13 +268,19 @@ async function loadProviders() {
   }
   const sel = $("#provider");
   sel.innerHTML = "";
-  providers.forEach((p) => sel.add(new Option(p.label, p.id)));
-  if (!providers.length) {
+  providers.forEach((p) => {
+    const o = new Option(p.available ? p.label : `${p.label} (no API key)`, p.id);
+    o.disabled = !p.available;
+    sel.add(o);
+  });
+  const usable = providers.find((p) => p.available);
+  if (!usable) {
     $("#reader-controls").hidden = true;
     $("#reader-note").textContent =
-      "No reader is available. Start Ollama on this computer, or set OPENROUTER_API_KEY on the server, then reload.";
+      "No reader is available. Add OPENROUTER_API_KEY to .env and restart the server, or start Ollama on this computer, then reload.";
     return;
   }
+  sel.value = usable.id;
   sel.onchange = showModels;
   showModels();
 }
@@ -285,8 +291,12 @@ function showModels() {
   sel.innerHTML = "";
   p.models.forEach((m) => sel.add(new Option(m, m, m === p.model, m === p.model)));
   $("#model-wrap").hidden = p.models.length < 2;
+  const openrouter = providers.find((x) => x.id === "openrouter");
   $("#reader-note").textContent =
-    p.id === "ollama" ? "Runs on this computer; nothing leaves it." : `Sent to OpenRouter (${p.model}).`;
+    p.id === "ollama"
+      ? "Runs on this computer; nothing leaves it." +
+        (openrouter && !openrouter.available ? " OpenRouter needs OPENROUTER_API_KEY in .env." : "")
+      : `Sent to OpenRouter (${p.model}).`;
 }
 
 // A tiny, safe Markdown subset: paragraphs, **bold**, *italic*, headings, lists, rules

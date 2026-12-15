@@ -39,13 +39,19 @@ async function ollamaModels() {
 
 async function providers(req, res) {
   const models = await ollamaModels();
-  const list = [];
-  if (process.env.OPENROUTER_API_KEY) {
-    list.push({ id: "openrouter", label: "OpenRouter", models: [OPENROUTER_MODEL], model: OPENROUTER_MODEL });
-  }
+  // OpenRouter is the main reader and always listed; Ollama only when it is running here.
+  const list = [
+    {
+      id: "openrouter",
+      label: "OpenRouter",
+      available: Boolean(process.env.OPENROUTER_API_KEY),
+      models: [OPENROUTER_MODEL],
+      model: OPENROUTER_MODEL,
+    },
+  ];
   if (models && models.length) {
     const preferred = models.includes(OLLAMA_MODEL) ? OLLAMA_MODEL : models[0];
-    list.push({ id: "ollama", label: "Local Ollama", models, model: preferred });
+    list.push({ id: "ollama", label: "Local Ollama", available: true, models, model: preferred });
   }
   sendJson(res, 200, { providers: list });
 }
@@ -73,7 +79,7 @@ const messages = (q) => [
 
 async function readOpenRouter(q, res) {
   if (!process.env.OPENROUTER_API_KEY) {
-    return sendJson(res, 503, { error: "OPENROUTER_API_KEY is not set on the server." });
+    return sendJson(res, 503, { error: "OpenRouter needs an API key: add OPENROUTER_API_KEY to .env and restart the server." });
   }
   let j;
   try {
