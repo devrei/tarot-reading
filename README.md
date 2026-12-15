@@ -55,7 +55,7 @@ All settings are optional and can go in `.env`:
 | `OLLAMA_URL` | `http://127.0.0.1:11434` | |
 | `OLLAMA_MODEL` | first installed model | Preferred model; others can be chosen on the page |
 | `PORT` | `8080` | |
-| `SITE_URL` | from the request | Public address, e.g. `https://tarot.example.com`. Set it in production so link previews, canonical links and the sitemap use the right address. |
+| `SITE_URL` | from the request | Public address, e.g. `https://tarot.example.com`. Set it in production so link previews, canonical links and the sitemap use the right address. On Vercel it defaults to the project's production domain. |
 
 ## How it is organised
 
@@ -64,16 +64,18 @@ server/
   index.js            HTTP server and routes
   config.js           settings from the environment
   http.js             JSON helpers and HttpError
-  static.js           serves public/, refuses paths outside it,
-                      fills in %SITE_URL% in pages, robots.txt and sitemap
+  pages.js            serves pages/, filling in the site address
+  static.js           serves public/, refuses paths outside it
   prompt.js           what the AI reader is told (rules + tone)
   readers/
     index.js          list of readers; how to add one
     openrouter.js
     ollama.js
-public/
+pages/                files with a %SITE_URL% placeholder, served by the server
   index.html          the reading page
   faq.html            Technology FAQ
+  robots.txt, sitemap.xml
+public/               served as stored (a host may serve it from a CDN)
   js/                 ES modules, loaded straight by the browser
     main.js           wires the choices to the draw and reading
     wizard.js         Question → Reader → Cards steps and summary
@@ -93,7 +95,7 @@ public/
   icons/              favicon PNGs and home-screen icons
   images/             link-preview image (1200×630)
   favicon.svg         the icon; the PNGs are rendered from it
-  site.webmanifest, robots.txt, sitemap.xml
+  site.webmanifest
 test/                 node --test
 ```
 
@@ -115,6 +117,12 @@ Add an entry to `TONES` in [`public/js/tones.js`](public/js/tones.js) with an `i
 ### Share links
 
 `/?spread=1&cards=12,40r,3` opens a spread directly: `spread` is the position of the spread in `SPREADS`, and `cards` are positions in `DECK` in spread order, with `r` for reversed. Links that are malformed or don't match a spread are ignored and the wizard is shown.
+
+## Deploying on Vercel
+
+Import the repository in Vercel; no build settings are needed. `package.json` points Vercel to `server/index.js`, files in `public/` are served from Vercel's CDN, and the server handles the pages and the API.
+
+Under **Settings → Environment Variables**, add `OPENROUTER_API_KEY`, and `SITE_URL` if you use your own domain. The Ollama reader is not offered there, since Ollama runs only on your own computer.
 
 ## Running it on a public server
 
