@@ -2,7 +2,8 @@
 <title>Tarot Reading</title><link rel=stylesheet href=style.css>
 <h1>TAROT READING</h1>
 <p>Pick a spread, focus on a question, and draw.</p>
-<select id=spread></select> <button id=draw>Draw cards</button>
+<input id=question placeholder="Your question (optional)" maxlength=300> <select id=spread></select> <button id=draw>Draw cards</button>
 <div id=cards></div>
+<div id=ai><button id=read hidden>Ask the reader</button><div id=reading></div></div>
 <details open><summary>How this reading was made</summary><pre id=log>Press "Draw cards".</pre></details>
 <script src=cards.js></script><script src=app.js></script>
