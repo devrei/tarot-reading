@@ -150,18 +150,33 @@ async function reading(req, res) {
   return readOpenRouter(q, res);
 }
 
-http
-  .createServer((req, res) => {
-    if (req.method === "GET" && req.url === "/api/providers") return providers(req, res);
-    if (req.method === "POST" && req.url === "/api/reading") return reading(req, res);
-    let p = path.normalize(decodeURIComponent(req.url.split("?")[0])).replace(/^(\.\.[\/\\])+/, "");
-    if (p.endsWith("/")) p += "index.html";
-    const f = path.join(root, p);
-    if (!f.startsWith(root)) return res.writeHead(403).end();
-    fs.readFile(f, (e, d) => {
-      if (e) return res.writeHead(404).end("Not found");
-      const type = types[path.extname(f)] || "application/octet-stream";
-      res.writeHead(200, { "Content-Type": type + (type.startsWith("text") ? "; charset=utf-8" : "") }).end(d);
-    });
-  })
-  .listen(process.env.PORT || 8080, "0.0.0.0");
+const PORT = Number(process.env.PORT) || 8080;
+
+const server = http.createServer((req, res) => {
+  if (req.method === "GET" && req.url === "/api/providers") return providers(req, res);
+  if (req.method === "POST" && req.url === "/api/reading") return reading(req, res);
+  let p = path.normalize(decodeURIComponent(req.url.split("?")[0])).replace(/^(\.\.[\/\\])+/, "");
+  if (p.endsWith("/")) p += "index.html";
+  const f = path.join(root, p);
+  if (!f.startsWith(root)) return res.writeHead(403).end();
+  fs.readFile(f, (e, d) => {
+    if (e) return res.writeHead(404).end("Not found");
+    const type = types[path.extname(f)] || "application/octet-stream";
+    res.writeHead(200, { "Content-Type": type + (type.startsWith("text") ? "; charset=utf-8" : "") }).end(d);
+  });
+});
+
+server.on("error", (e) => {
+  if (e.code === "EADDRINUSE") {
+    console.error(`Port ${PORT} is already in use. Stop the other server, or start with PORT=8081 npm start.`);
+  } else {
+    console.error(e.message);
+  }
+  process.exit(1);
+});
+
+// No host given: Node listens on both IPv4 and IPv6, so "localhost" works
+// whether the browser resolves it to 127.0.0.1 or ::1.
+server.listen(PORT, () => {
+  console.log(`Tarot Reading is running at http://localhost:${PORT}`);
+});
