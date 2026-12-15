@@ -1,7 +1,7 @@
 // Tarot Reading server: serves the page from public/ and two small JSON APIs.
 //
 //   GET  /api/providers  readers the page can offer (OpenRouter, local Ollama)
-//   POST /api/reading    { spread, question, cards, provider, model }
+//   POST /api/reading    { spread, question, cards, tone, provider, model }
 //                        → the reading as plain text, streamed when the reader
 //                          supports it; errors come back as { error } JSON
 

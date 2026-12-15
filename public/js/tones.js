@@ -1,0 +1,65 @@
+// The reader's tones of voice. Shared by the page (which shows the choices)
+// and the server (which adds `voice` to the AI's instructions), so the two
+// can never disagree.
+//
+//   id      sent to the server and remembered in the browser
+//   name    shown on the choice card
+//   blurb   one line on what to expect
+//   sample  a line in that voice, so the choice is easy to judge
+//   voice   instruction for the model; the safety rules live in
+//           server/prompt.js and apply to every tone
+
+export const TONES = [
+  {
+    id: "gentle",
+    name: "Gentle guide",
+    blurb: "Warm and reassuring. Finds the kindness in every card.",
+    sample: "There is no rush here. This card is asking you to be patient with yourself.",
+    voice:
+      "Speak gently and warmly, like a kind friend. Reassure without dismissing hard cards, " +
+      "and end on an encouraging note.",
+  },
+  {
+    id: "direct",
+    name: "Straight talker",
+    blurb: "Plain words, no flourish. Says what the spread says.",
+    sample: "The Tower in the Present: something isn't working. Name it.",
+    voice:
+      "Be direct and plain-spoken. Use short sentences and everyday words, no mystical flourish, " +
+      "and say clearly what each card points to.",
+  },
+  {
+    id: "mystic",
+    name: "Old-world mystic",
+    blurb: "Poetic and symbolic. Reads the imagery on each card.",
+    sample: "The Moon rises over your path; what you fear is only half-lit.",
+    voice:
+      "Speak as a traditional tarot reader: poetic and atmospheric, drawing on the symbols and " +
+      "imagery of each card, while staying clear enough to follow.",
+  },
+  {
+    id: "playful",
+    name: "Playful friend",
+    blurb: "Light and witty, but never unkind.",
+    sample: "Three of Cups? Somebody is overdue for a night out.",
+    voice:
+      "Be playful and lightly humorous, like a witty friend reading for you over coffee. " +
+      "Keep jokes kind, and still give a real interpretation of every card.",
+  },
+  {
+    id: "coach",
+    name: "Practical coach",
+    blurb: "Turns the cards into questions and next steps.",
+    sample: "The Eight of Pentacles: what one skill could you practise this week?",
+    voice:
+      "Act as a practical coach. Treat each card as a prompt for reflection, and for each position " +
+      "offer one concrete question to ask yourself or one small next step.",
+  },
+];
+
+export const DEFAULT_TONE = "gentle";
+
+/** The tone with this id, or the default tone. */
+export function findTone(id) {
+  return TONES.find((t) => t.id === id) || TONES.find((t) => t.id === DEFAULT_TONE);
+}

@@ -4,6 +4,7 @@ import { test } from "node:test";
 
 import { buildMessages, describeSpread, SYSTEM_PROMPT } from "../server/prompt.js";
 import { resolvePath } from "../server/static.js";
+import { DEFAULT_TONE, findTone } from "../public/js/tones.js";
 
 const root = path.resolve("public");
 
@@ -50,8 +51,16 @@ test("the prompt handles a missing question and caps long input", () => {
   assert.ok(text.length < 3000);
 });
 
-test("messages start with the system prompt", () => {
-  const [system, user] = buildMessages({ spread: "One card", cards: [] });
-  assert.deepEqual(system, { role: "system", content: SYSTEM_PROMPT });
+test("messages start with the rules, then the chosen tone's voice", () => {
+  const [system, user] = buildMessages({ spread: "One card", cards: [], tone: "direct" });
+  assert.equal(system.role, "system");
+  assert.ok(system.content.startsWith(SYSTEM_PROMPT));
+  assert.ok(system.content.endsWith(`Voice: ${findTone("direct").voice}`));
   assert.equal(user.role, "user");
+});
+
+test("an unknown or missing tone falls back to the default voice", () => {
+  const voice = `Voice: ${findTone(DEFAULT_TONE).voice}`;
+  assert.ok(buildMessages({ tone: "shouty" })[0].content.endsWith(voice));
+  assert.ok(buildMessages({})[0].content.endsWith(voice));
 });
