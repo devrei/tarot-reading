@@ -12,3 +12,4 @@ button{background:#f3d98b;color:#120a24;cursor:pointer}
 details{max-width:600px;margin:auto;text-align:left}pre{white-space:pre-wrap;background:#1b0f38;padding:1rem;border-radius:8px}
 .card{height:auto;border:0;background:none;display:block}.card img{width:100%;border-radius:8px;box-shadow:0 4px 18px #000a}.nm{display:block;margin-top:.5rem}
 #question{font:inherit;padding:.6rem;border-radius:8px;border:1px solid #f3d98b;background:#241545;color:#eadfff;width:260px}#reading{max-width:600px;margin:1rem auto;white-space:pre-wrap;text-align:left;line-height:1.5}
+footer{max-width:600px;margin:3rem auto 0;font-size:.8rem;opacity:.7;line-height:1.5}footer a{color:#f3d98b}
