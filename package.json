@@ -1,9 +1,14 @@
 {
   "name": "tarot-reading",
   "version": "1.0.0",
+  "description": "Draw tarot cards and have an AI model (OpenRouter or local Ollama) interpret them.",
   "private": true,
-  "engines": { "node": ">=22" },
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "start": "node --env-file-if-exists=.env server.js"
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "test": "node --test"
   }
 }
