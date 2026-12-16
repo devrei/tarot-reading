@@ -1,19 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <linearGradient id="night" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#3b2670"/>
-      <stop offset="1" stop-color="#0d0820"/>
+    <linearGradient id="ink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#26345a"/>
+      <stop offset="1" stop-color="#121a2b"/>
     </linearGradient>
-    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#f6dc97"/>
-      <stop offset="1" stop-color="#d4a94e"/>
+    <linearGradient id="mustard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f0c95a"/>
+      <stop offset="1" stop-color="#d49f22"/>
     </linearGradient>
     <mask id="crescent">
       <rect width="64" height="64" fill="#fff"/>
       <circle cx="37" cy="25" r="16" fill="#000"/>
     </mask>
   </defs>
-  <rect width="64" height="64" rx="14" fill="url(#night)"/>
-  <circle cx="28" cy="34" r="19" fill="url(#gold)" mask="url(#crescent)"/>
-  <path d="M45 11 L47.2 17.8 L54 20 L47.2 22.2 L45 29 L42.8 22.2 L36 20 L42.8 17.8 Z" fill="url(#gold)"/>
+  <rect width="64" height="64" rx="14" fill="url(#ink)"/>
+  <circle cx="28" cy="34" r="19" fill="url(#mustard)" mask="url(#crescent)"/>
+  <path d="M45 11 L47.2 17.8 L54 20 L47.2 22.2 L45 29 L42.8 22.2 L36 20 L42.8 17.8 Z" fill="url(#mustard)"/>
 </svg>
