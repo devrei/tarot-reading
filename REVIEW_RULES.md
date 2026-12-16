@@ -1,6 +1,6 @@
 # Review rules
 
-What every change must meet before it merges. The reviewer agent checks these and answers **approve** or **request changes**, naming the rule for each problem. Human reviewers use the same list. Rules marked *(checked)* are also enforced automatically on every pull request.
+What every change must meet before it merges. Reviewers, human or agent, check these and answer **approve** or **request changes**, naming the rule for each problem. Rules marked *(checked)* are also enforced automatically on every pull request.
 
 ## 1. Scope
 
