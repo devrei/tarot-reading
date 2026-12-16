@@ -1,0 +1,81 @@
+/* How it's built: the flow every change follows, and the record of agent tasks. */
+
+.agents { max-inline-size: 720px; margin-inline: auto; display: grid; gap: 1rem; }
+.agents section {
+  /* Let the record table scroll inside the section instead of widening the page. */
+  min-inline-size: 0;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--raised);
+}
+.agents h2 {
+  font-family: var(--serif-display);
+  font-weight: 600;
+  font-size: 1.3rem;
+  color: var(--accent);
+  margin-block-end: .5rem;
+}
+.agents p { color: var(--ink-soft); }
+.agents p + p { margin-block-start: .6rem; }
+
+/* The flow: an ordered list of stages, each saying who does it */
+.flow { margin: 0; padding-inline-start: 1.4rem; }
+.flow li + li { margin-block-start: 1rem; }
+.flow li::marker { color: var(--accent); }
+.flow h3 {
+  font-family: var(--serif-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin-block-end: .15rem;
+}
+/* Who does a stage: a person, an agent or automated. Kept in sentence case, as the words are written. */
+.who {
+  display: inline-block;
+  margin-inline-start: .5rem;
+  padding: .05rem .6rem .1rem;
+  border: 1px solid var(--accent-dim);
+  border-radius: 999px;
+  font-family: var(--serif-text);
+  font-size: .7rem;
+  font-weight: 400;
+  letter-spacing: .12em;
+  color: var(--accent);
+  vertical-align: middle;
+}
+
+/* The record: totals above a table that scrolls inside its own box */
+.totals { display: flex; flex-wrap: wrap; gap: 1rem 2.75rem; margin-block: 1rem 1.25rem; }
+.totals div { display: grid; gap: .1rem; }
+.totals dt {
+  font-size: .75rem;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.totals dd {
+  margin: 0;
+  font-family: var(--serif-display);
+  font-size: 1.7rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+.table-scroll { max-inline-size: 100%; overflow-x: auto; }
+.record { inline-size: 100%; border-collapse: collapse; font-size: .9rem; }
+.record th, .record td {
+  padding: .5rem .7rem;
+  border-block-end: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+.record thead th {
+  font-size: .72rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.record tbody th { font-weight: 600; color: var(--ink); }
+.record td { color: var(--ink-soft); }
+.refusal { display: block; margin-block-start: .2rem; font-size: .85rem; }

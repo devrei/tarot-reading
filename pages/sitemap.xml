@@ -2,4 +2,5 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>%SITE_URL%/</loc></url>
   <url><loc>%SITE_URL%/faq.html</loc></url>
+  <url><loc>%SITE_URL%/agents.html</loc></url>
 </urlset>

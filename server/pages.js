@@ -16,6 +16,7 @@ const PAGES = {
   "/": [new URL("../pages/index.html", import.meta.url), HTML],
   "/index.html": [new URL("../pages/index.html", import.meta.url), HTML],
   "/faq.html": [new URL("../pages/faq.html", import.meta.url), HTML],
+  "/agents.html": [new URL("../pages/agents.html", import.meta.url), HTML],
   "/robots.txt": [new URL("../pages/robots.txt", import.meta.url), "text/plain; charset=utf-8"],
   "/sitemap.xml": [new URL("../pages/sitemap.xml", import.meta.url), "application/xml; charset=utf-8"],
 };
