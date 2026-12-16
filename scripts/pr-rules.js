@@ -1,11 +1,13 @@
 // The automated part of REVIEW_RULES.md, as pure functions so they can be
 // tested. scripts/check-pr.js feeds them a pull request's diff.
 //
-// Agent pull requests (branches starting with "agent/") get every rule.
+// Agent pull requests (branches starting with one of AGENT_BRANCH_PREFIXES)
+// get every rule.
 // Human pull requests get the secret scan as an error and the rest as
 // warnings, so a person can still change protected files on purpose.
 
-export const AGENT_BRANCH_PREFIX = "agent/";
+// Our own agents use agent/; the others are the defaults of Copilot, Claude Code and Codex.
+export const AGENT_BRANCH_PREFIXES = ["agent/", "copilot/", "claude/", "codex/"];
 export const MAX_CHANGED_LINES = 400;
 
 // R6: files only a human may change.
@@ -45,7 +47,7 @@ const isCode = (path) => /^(public\/js|server)\/.*\.js$/.test(path);
  * Returns { agent, errors: [...], warnings: [...] }; each entry names its rule.
  */
 export function checkChange({ files, addedLines, branch }) {
-  const agent = branch.startsWith(AGENT_BRANCH_PREFIX);
+  const agent = AGENT_BRANCH_PREFIXES.some((p) => branch.startsWith(p));
   const errors = [];
   const warnings = [];
   const agentRule = (message) => (agent ? errors : warnings).push(message);

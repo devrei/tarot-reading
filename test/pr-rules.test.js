@@ -31,6 +31,12 @@ test("agent code changes need a test change", () => {
   assert.deepEqual(run([file("public/css/page.css")]).errors, []);
 });
 
+test("branches from coding agents get the agent rules", () => {
+  for (const branch of ["agent/x", "copilot/fix-1", "claude/add-tone", "codex/task"]) {
+    assert.equal(run([file("package.json")], branch).agent, true, branch);
+  }
+});
+
 test("human branches get warnings instead of errors, except for secrets", () => {
   const result = run([file("package.json"), file("server/index.js")], "main");
   assert.equal(result.agent, false);
