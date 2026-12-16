@@ -1,6 +1,6 @@
 {
   "repository": "devrei/tarot-reading",
-  "generatedAt": "2026-12-16T07:53:24.630Z",
+  "generatedAt": "2026-12-16T08:11:20.089Z",
   "tasks": [
     {
       "issue": 6,
@@ -302,6 +302,50 @@
         "files": 10,
         "additions": 514,
         "deletions": 1
+      }
+    },
+    {
+      "issue": 19,
+      "title": "Add the \"What went wrong\" lessons to the How it's built page (part 2 of 2)",
+      "url": "https://github.com/devrei/tarot-reading/issues/19",
+      "openedAt": "2026-12-16T07:54:38Z",
+      "closedAt": "2026-12-16T08:05:45Z",
+      "outcome": "merged",
+      "events": [
+        {
+          "kind": "plan",
+          "at": "2026-12-16T07:57:18Z",
+          "url": "https://github.com/devrei/tarot-reading/issues/19#issuecomment-7763395761",
+          "models": [
+            "glm-5.4"
+          ],
+          "steps": 12,
+          "tokens": 255091,
+          "runUrl": "https://github.com/devrei/tarot-reading/actions/runs/49748069968",
+          "startedAt": "2026-12-16T07:54:42Z",
+          "minutes": 2.7
+        }
+      ],
+      "pull": {
+        "number": 20,
+        "url": "https://github.com/devrei/tarot-reading/pull/20",
+        "merged": true,
+        "mergedAt": "2026-12-16T08:05:44Z",
+        "draft": false,
+        "review": "approved",
+        "checks": "passed",
+        "models": [
+          "glm-5.4",
+          "deepseek-v4-pro"
+        ],
+        "steps": 19,
+        "tokens": 341443,
+        "runUrl": "https://github.com/devrei/tarot-reading/actions/runs/49749220740",
+        "startedAt": "2026-12-16T08:01:59Z",
+        "minutes": 1.1,
+        "files": 4,
+        "additions": 167,
+        "deletions": 7
       }
     }
   ]
