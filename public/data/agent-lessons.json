@@ -1,0 +1,76 @@
+{
+  "repository": "devrei/tarot-reading",
+  "note": "What went wrong while building the agent team, and what changed. Each entry links to the commit with the fix. Local trials ran gpt-oss:20b through Ollama; runs on GitHub use Ollama Cloud models.",
+  "lessons": [
+    {
+      "date": "2026-12-15",
+      "where": "local trial, gpt-oss:20b",
+      "happened": "The planner called a tool it was never given (a Codex-style apply_patch), then wrote its plan as plain text instead of calling finish.",
+      "changed": "A call to an unknown tool now gets the list of allowed tools, and the planner may answer in plain text.",
+      "commit": "051f052"
+    },
+    {
+      "date": "2026-12-15",
+      "where": "local trial, gpt-oss:20b",
+      "happened": "The coder rewrote a whole test file to add one test and narrowed two safety patterns while retyping it. The reviewer approved the change.",
+      "changed": "The safety tests moved to test/safety/, which agents may not change.",
+      "commit": "a49b848"
+    },
+    {
+      "date": "2026-12-15",
+      "where": "local trial, gpt-oss:20b",
+      "happened": "Rewriting whole files hid that change among unchanged lines.",
+      "changed": "write_file now only creates new files; changes to existing files are small replace_in_file edits.",
+      "commit": "5cf22ab"
+    },
+    {
+      "date": "2026-12-15",
+      "where": "local trial, gpt-oss:20b",
+      "happened": "The reviewer answered \"approved\" instead of \"approve\", so an approved change was sent back for a second round.",
+      "changed": "Any spelling of approve counts, and the reviewer is told to check every changed line in test/.",
+      "commit": "638c763"
+    },
+    {
+      "date": "2026-12-15",
+      "where": "local trial, gpt-oss:20b",
+      "happened": "Ollama returned an error when the model wrote text before a tool call's JSON, and the run stopped.",
+      "changed": "Each model is tried up to three times, with pauses, before the next one on the list.",
+      "commit": "56f0958"
+    },
+    {
+      "date": "2026-12-15",
+      "where": "local trial, gpt-oss:20b",
+      "happened": "The coder retyped a block from memory without a trailing \" +\" and repeated the same failing edit until the 40-step limit.",
+      "changed": "A failed edit now says where the text stops matching, pasted line numbers are ignored, and three identical failures stop the run early.",
+      "commit": "7222d1f"
+    },
+    {
+      "date": "2026-12-15",
+      "where": "local trial, Ollama Cloud",
+      "happened": "With larger models (GLM 5.4 coding, DeepSeek V4 Pro reviewing) the same task finished in one round.",
+      "changed": "The agents use Ollama Cloud when its key is set, and OpenRouter otherwise.",
+      "commit": "037755f"
+    },
+    {
+      "date": "2026-12-15",
+      "where": "on GitHub, pull request #9",
+      "happened": "The pull request repeated its own sections, because the coder wrote headings that the template adds too.",
+      "changed": "The coder writes a plain list; doubts go in a separate field.",
+      "commit": "d8ecaa1"
+    },
+    {
+      "date": "2026-12-15",
+      "where": "on GitHub, pull request #9",
+      "happened": "A new test pinned the Stoic tone as the last tone, so the next tone task would have had to change it.",
+      "changed": "The test checks that the tone follows the coach instead.",
+      "commit": "a655341"
+    },
+    {
+      "date": "2026-12-15",
+      "where": "on GitHub, issue #6",
+      "happened": "A run that stopped and handed the issue to a person still showed as successful in the Actions tab.",
+      "changed": "Stopped runs now fail, and the message says how to get a missing plan.",
+      "commit": "523c619"
+    }
+  ]
+}
