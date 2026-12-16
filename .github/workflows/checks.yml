@@ -1,0 +1,37 @@
+# Checks every pull request must pass before it can merge.
+# Agents cannot change this file (REVIEW_RULES.md R6, enforced below).
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+
+  review-rules:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history, to diff against the target branch
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Automated review rules
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: node scripts/check-pr.js "$BASE_REF" "$HEAD_REF"
