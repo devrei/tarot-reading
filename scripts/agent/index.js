@@ -81,6 +81,7 @@ async function agent(role, input) {
 async function giveUp(issue, why, runs = []) {
   await gh.comment(issue.number, `The agents stopped: ${redact(why)}\n\nA person needs to look at this issue.${footer(runs)}`);
   await gh.addLabels(issue.number, ["needs-human"]);
+  process.exitCode = 1; // so a stopped run shows as failed in the Actions tab
 }
 
 async function plan(issue) {
@@ -113,7 +114,7 @@ function runChecks(branch) {
 
 async function build(issue) {
   const planText = await approvedPlan(issue);
-  if (!planText) return giveUp(issue, "no plan was found. Add the `agent` label first.");
+  if (!planText) return giveUp(issue, "no plan was found. Remove the `agent` label and add it again for a plan, then add `plan-approved` once the plan is posted.");
 
   const branch = `agent/issue-${issue.number}`;
   git("checkout", "-B", branch, base);
