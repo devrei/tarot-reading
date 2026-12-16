@@ -9,7 +9,7 @@ It has no dependencies and no build step: a Node.js server using only built-in m
 ## Features
 
 - **A three-step wizard:** your question, then your reader, then your cards. You know what you will get before you draw.
-- **Seven reader tones:** Gentle guide, Straight talker, Old-world mystic, Playful friend, Practical coach, Stoic philosopher and Folk storyteller. Each choice shows a sample line in that voice.
+- **Eight reader tones:** Gentle guide, Straight talker, Old-world mystic, Playful friend, Practical coach, Stoic philosopher, Folk storyteller and Fortune teller. Each choice shows a sample line in that voice.
 - **Three spreads:** One card; Past · Present · Future; Situation · Challenge · Advice.
 - **Two ways to draw:**
   - *Quick draw* deals the cards for you.

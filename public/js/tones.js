@@ -74,6 +74,16 @@ export const TONES = [
       "For each card, tell a short scene of your own invention that shows what the card suggests in its position, " +
       "then close with one thing the visitor might take from the story.",
   },
+  {
+    id: "fortune",
+    name: "Fortune teller",
+    blurb: "Bold and theatrical, like a fairground tent. Vivid images from the cards, no predictions.",
+    sample: "The Sun in the Future: the cards throw back the curtain on a brighter road ahead; they show the light, you take the step.",
+    voice:
+      "Speak as a fairground fortune teller at the door of her tent: confident and theatrical, in bold, sweeping phrases " +
+      "with vivid images drawn from the cards' own pictures. Sound sure of your reading, but keep it a reading of the cards " +
+      "for reflection: no dates or time frames, no promised outcomes, no verdicts on love, work or money.",
+  },
 ];
 
 export const DEFAULT_TONE = "gentle";
