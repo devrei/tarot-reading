@@ -6,7 +6,7 @@ import { test } from "node:test";
 
 import { runAgent } from "../scripts/agent/loop.js";
 import { normalizeReview } from "../scripts/agent/roles.js";
-import { makeTools, safePath } from "../scripts/agent/tools.js";
+import { firstDifference, makeTools, safePath, stripLineNumbers } from "../scripts/agent/tools.js";
 
 const root = mkdtempSync(join(tmpdir(), "agent-tools-"));
 
@@ -40,6 +40,23 @@ test("replace_in_file needs text that occurs exactly once", async () => {
   assert.match(await tools.run("replace_in_file", { path: "a.txt", old_text: "two", new_text: "2" }), /2 times/);
   assert.match(await tools.run("replace_in_file", { path: "a.txt", old_text: "one", new_text: "$1" }), /Updated/);
   assert.equal(readFileSync(join(root, "a.txt"), "utf8"), "$1 two two\n");
+});
+
+test("a failed replace says where the text stops matching", async () => {
+  writeFileSync(join(root, "d.js"), 'voice:\n  "one " +\n  "two",\n');
+  const tools = makeTools(root, ["replace_in_file"]);
+  const out = await tools.run("replace_in_file", { path: "d.js", old_text: 'voice:\n  "one "\n  "two",', new_text: "x" });
+  assert.match(out, /not in d\.js/);
+  assert.match(out, /the file has " \+/);
+  assert.equal(firstDifference("abc", "xyz"), "Not even the first characters of old_text are in the file.");
+});
+
+test("line numbers pasted from read_file are ignored", async () => {
+  assert.equal(stripLineNumbers("12\t  },\n13\t];"), "  },\n];");
+  assert.equal(stripLineNumbers("a\tb\n13\tc"), "a\tb\n13\tc");
+  writeFileSync(join(root, "e.js"), "  },\n];\n");
+  const tools = makeTools(root, ["replace_in_file"]);
+  assert.match(await tools.run("replace_in_file", { path: "e.js", old_text: "1\t  },\n2\t];", new_text: "  },\n  { id: 1 },\n];" }), /Updated/);
 });
 
 test("a role can only use the tools it was given", async () => {
@@ -76,6 +93,15 @@ test("a role may accept a plain-text answer as its result", async () => {
     chat: scripted({ content: plan }),
   });
   assert.deepEqual(result.result, { plan });
+});
+
+test("the loop stops when the same call keeps failing", async () => {
+  const failing = { definitions: [], run: async () => "old_text is not in a.js." };
+  const same = async () => ({ message: { tool_calls: [call("replace_in_file", { path: "a.js", old_text: "x", new_text: "y" })] }, model: "m", usage: {} });
+  const result = await runAgent({ system: "s", prompt: "p", finish: {}, models: ["m"], tools: failing, maxSteps: 10, chat: same });
+  assert.equal(result.ok, false);
+  assert.equal(result.steps, 3);
+  assert.match(result.reason, /Stuck/);
 });
 
 test("the loop stops at the step limit, and after prose twice", async () => {

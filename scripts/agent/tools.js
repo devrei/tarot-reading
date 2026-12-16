@@ -31,6 +31,28 @@ function cleanEnv() {
   return Object.fromEntries(Object.entries({ PATH, HOME, TMPDIR, LANG, CI: "1" }).filter(([, v]) => v));
 }
 
+// Models often paste read_file's "12\t" line numbers into old_text.
+export function stripLineNumbers(text) {
+  const lines = text.split("\n");
+  return lines.every((l) => /^\d+\t/.test(l) || l === "") ? lines.map((l) => l.replace(/^\d+\t/, "")).join("\n") : text;
+}
+
+/** Says where `wanted` stops matching `text`, so the model can fix its copy. */
+export function firstDifference(text, wanted) {
+  let lo = 0;
+  let hi = wanted.length;
+  while (lo < hi) {
+    const mid = Math.ceil((lo + hi) / 2);
+    if (text.includes(wanted.slice(0, mid))) lo = mid;
+    else hi = mid - 1;
+  }
+  if (lo === 0) return "Not even the first characters of old_text are in the file.";
+  const at = text.indexOf(wanted.slice(0, lo)) + lo;
+  const show = (t) => JSON.stringify(t.slice(0, 40));
+  return `old_text matches the file for its first ${lo} characters, ending ${show(wanted.slice(Math.max(0, lo - 30), lo))}. ` +
+    `After that the file has ${show(text.slice(at))} but old_text has ${show(wanted.slice(lo))}.`;
+}
+
 const tool = (name, description, properties, required = Object.keys(properties)) => ({
   type: "function",
   function: { name, description, parameters: { type: "object", properties, required } },
@@ -46,7 +68,7 @@ export const DEFINITIONS = {
   }, ["path"]),
   search: tool("search", "Search tracked files with a regular expression (git grep). Returns matching lines.", { pattern: str("regular expression") }),
   write_file: tool("write_file", "Create a new file. To change a file that exists, use replace_in_file.", { path: str("path"), content: str("the content") }),
-  replace_in_file: tool("replace_in_file", "Replace text that occurs exactly once in a file. Include enough context to be unique.", {
+  replace_in_file: tool("replace_in_file", "Replace text that occurs exactly once in a file. Copy old_text exactly from the file, without the line numbers read_file shows, and keep it short: a line or two that is unique. To add after something, replace that line with itself plus the new lines.", {
     path: str("path"),
     old_text: str("exact text to replace"),
     new_text: str("replacement"),
@@ -92,8 +114,11 @@ export function makeTools(root, allow) {
       const { full, rel } = safePath(root, path, { write: true });
       if (!existsSync(full)) return `${rel} does not exist.`;
       const text = readFileSync(full, "utf8");
+      old_text = stripLineNumbers(old_text ?? "");
+      new_text = stripLineNumbers(new_text ?? "");
       const count = old_text ? text.split(old_text).length - 1 : 0;
-      if (count !== 1) return `old_text occurs ${count} times in ${rel}; it must occur exactly once. Read the file and try again.`;
+      if (count === 0) return `old_text is not in ${rel}. ${firstDifference(text, old_text)} Copy the text exactly, or use a shorter old_text.`;
+      if (count > 1) return `old_text occurs ${count} times in ${rel}; it must occur exactly once. Include a nearby line to make it unique.`;
       writeFileSync(full, text.replace(old_text, () => new_text));
       return `Updated ${rel}.`;
     },

@@ -31,6 +31,7 @@ export async function runAgent({ system, prompt, tools, finish, models, maxSteps
   const used = new Set();
   let tokens = 0;
   let nudged = false;
+  const failures = new Map(); // identical failing calls, to notice when it is stuck
 
   for (let step = 1; step <= maxSteps; step++) {
     const { message, model, usage } = await chat({ messages, tools: definitions, models });
@@ -66,6 +67,13 @@ export async function runAgent({ system, prompt, tools, finish, models, maxSteps
       }
       const output = args ? await tools.run(call.function.name, args) : "Error: the arguments were not valid JSON.";
       log.push({ step, tool: call.function.name, args, output: output.slice(0, 2000) });
+      if (/^(Error|old_text|There is no tool)/.test(output)) {
+        const key = `${call.function.name} ${call.function.arguments}`;
+        failures.set(key, (failures.get(key) ?? 0) + 1);
+        if (failures.get(key) >= 3) {
+          return { ok: false, steps: step, models: [...used], tokens, reason: `Stuck: the same ${call.function.name} call failed 3 times.` };
+        }
+      }
       messages.push({ role: "tool", tool_call_id: call.id, content: output });
     }
   }
