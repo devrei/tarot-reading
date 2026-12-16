@@ -112,14 +112,15 @@
 
     <section>
       <h2>How is this site built?</h2>
-      <p>Most of the code is written by AI coding agents (such as GitHub Copilot and Claude Code), and a person reviews and merges every change. Each change follows the same path:</p>
+      <p>Most changes are planned, written and first reviewed by a small team of AI agents, running in GitHub Actions on models from OpenRouter. A person writes the spec, approves the plan and merges. Each change follows the same path:</p>
       <ul>
         <li><strong>A spec.</strong> A GitHub issue states the goal, how to tell it is done, and what is out of scope.</li>
-        <li><strong>An agent's branch.</strong> The agent works from the spec and the project's <a href="https://github.com/devrei/tarot-reading/blob/main/AGENTS.md" target="_blank" rel="noopener">guide for agents</a>, then opens a pull request.</li>
-        <li><strong>Automated checks.</strong> The tests must pass, changed code must come with a changed test, each change has a size limit, and no secrets may be added. Agents may not change the checks, the shared reading rules or the settings.</li>
-        <li><strong>A review.</strong> A person checks the change against the written <a href="https://github.com/devrei/tarot-reading/blob/main/REVIEW_RULES.md" target="_blank" rel="noopener">review rules</a> and merges it, and Vercel puts it live.</li>
+        <li><strong>A plan.</strong> A planner agent reads the spec and the code and posts a plan. Nothing is built until a person approves it.</li>
+        <li><strong>The code.</strong> A coder agent makes the change with a few tools (read, search, edit files, run the tests) and the project's <a href="https://github.com/devrei/tarot-reading/blob/main/AGENTS.md" target="_blank" rel="noopener">guide for agents</a>. It cannot change the checks, the shared reading rules or the settings.</li>
+        <li><strong>Checks and review.</strong> The tests must pass, changed code must come with a changed test, each change has a size limit, and no secrets may be added. A reviewer agent on a different model checks the change against the written <a href="https://github.com/devrei/tarot-reading/blob/main/REVIEW_RULES.md" target="_blank" rel="noopener">review rules</a>, and the coder gets up to two rounds to fix what it finds.</li>
+        <li><strong>A person merges.</strong> If the agents get stuck, they stop and hand the issue to a person. Once merged, Vercel puts the change live.</li>
       </ul>
-      <p>Every step is public: the <a href="https://github.com/devrei/tarot-reading/issues" target="_blank" rel="noopener">issues</a>, the <a href="https://github.com/devrei/tarot-reading/pulls?q=is%3Apr" target="_blank" rel="noopener">pull requests</a> with their check results, and the <a href="https://github.com/devrei/tarot-reading/blob/main/docs/ROADMAP.md" target="_blank" rel="noopener">roadmap</a>.</p>
+      <p>Every step is public: the <a href="https://github.com/devrei/tarot-reading/issues" target="_blank" rel="noopener">issues</a> with their plans, the <a href="https://github.com/devrei/tarot-reading/pulls?q=is%3Apr" target="_blank" rel="noopener">pull requests</a> with their checks and reviews, and the <a href="https://github.com/devrei/tarot-reading/blob/main/docs/ROADMAP.md" target="_blank" rel="noopener">roadmap</a>.</p>
     </section>
 
     <section>

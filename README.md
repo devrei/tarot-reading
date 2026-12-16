@@ -97,7 +97,7 @@ public/               served as stored (a host may serve it from a CDN)
   favicon.svg         the icon; the PNGs are rendered from it
   site.webmanifest
 test/                 node --test
-scripts/              review-rule checks run on every pull request
+scripts/              review-rule checks; agent/ holds the AI agent team
 docs/ROADMAP.md       what comes next
 AGENTS.md             guide for AI coding agents working on this repo
 REVIEW_RULES.md       what every change must meet, human or agent
@@ -124,7 +124,22 @@ Add an entry to `TONES` in [`public/js/tones.js`](public/js/tones.js) with an `i
 
 ### How changes are made
 
-Most changes are written by AI coding agents and reviewed by a person. Each starts as an issue written from the "Agent task" template, which sets the goal, acceptance criteria and what is out of scope. [REVIEW_RULES.md](REVIEW_RULES.md) lists the rules every pull request must meet; the ones a machine can check run in GitHub Actions (`scripts/check-pr.js`), and a pull request from an agent's branch (`agent/`, `copilot/`, `claude/` or `codex/`) cannot merge until they pass. Agents may not change the checks themselves, the shared prompt rules or the settings. [AGENTS.md](AGENTS.md) is the agents' guide to the code, and [docs/ROADMAP.md](docs/ROADMAP.md) lists what comes next.
+Most changes are planned, written and first reviewed by AI agents (`scripts/agent/`), run by GitHub Actions on models from OpenRouter:
+
+1. An issue written from the "Agent task" template is the spec. Adding the `agent` label starts the **planner**, which posts a plan.
+2. Adding `plan-approved` starts the **coder**, which works with a few sandboxed tools (list, read, search, edit files, run tests), then the automated checks and a **reviewer** on a different model. The coder gets up to two rounds; then a pull request opens, as a draft if it was not approved.
+3. A person reviews and merges. If the agents get stuck, they comment and add `needs-human`.
+
+[REVIEW_RULES.md](REVIEW_RULES.md) lists the rules every change must meet; the ones a machine can check are in `scripts/check-pr.js`. Agents may not change the checks, their own code, the shared prompt rules or the settings. Only the repository owner's labels start a run. [AGENTS.md](AGENTS.md) is the agents' guide to the code, and [docs/ROADMAP.md](docs/ROADMAP.md) lists what comes next.
+
+To try the agents locally without posting anything, run them in a separate worktree, against OpenRouter or a local Ollama model:
+
+```sh
+git worktree add ../tarot-trial origin/main && cd ../tarot-trial
+AGENT_API_URL=http://localhost:11434/v1/chat/completions \
+AGENT_MODELS_PLANNER=gpt-oss:20b AGENT_MODELS_CODER=gpt-oss:20b AGENT_MODELS_REVIEWER=gpt-oss:20b \
+node ../tarot-reading/scripts/agent/index.js build 6 --local
+```
 
 ## Deploying on Vercel
 
