@@ -14,7 +14,8 @@ import { join } from "node:path";
 
 import { github } from "./github.js";
 import { runAgent } from "./loop.js";
-import { modelsFor, normalizeReview, ROLES } from "./roles.js";
+import { modelsFor, provider } from "./providers.js";
+import { normalizeReview, ROLES } from "./roles.js";
 import { makeTools } from "./tools.js";
 
 const PLAN_MARK = "<!-- agent-plan -->";
@@ -186,6 +187,7 @@ async function main() {
     process.exit(2);
   }
   const issue = await gh.issue(number);
+  console.log(`Models from ${provider().name}.`);
   try {
     if (command === "plan") await plan(issue);
     else await build(issue);

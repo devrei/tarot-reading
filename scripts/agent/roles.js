@@ -84,19 +84,6 @@ export const ROLES = {
   },
 };
 
-// Coder and reviewer come from different model families, so the reviewer is
-// not checking its own habits. Override with AGENT_MODELS_<ROLE> (comma list).
-export const MODELS = {
-  planner: ["z-ai/glm-5.3:free", "google/gemma-4-31b-it:free", "nvidia/nemotron-3-ultra-550b-a55b:free"],
-  coder: ["z-ai/glm-5.3:free", "google/gemma-4-31b-it:free", "nvidia/nemotron-3-ultra-550b-a55b:free"],
-  reviewer: ["nvidia/nemotron-3-ultra-550b-a55b:free", "google/gemma-4-31b-it:free", "z-ai/glm-5.3:free"],
-};
-
-export function modelsFor(role, env = process.env) {
-  const custom = env[`AGENT_MODELS_${role.toUpperCase()}`];
-  return custom ? custom.split(",").map((m) => m.trim()).filter(Boolean) : MODELS[role];
-}
-
 // Models do not always keep to the enum: "approved", "Approve" and "APPROVE" all mean approve.
 export function normalizeReview(result) {
   const verdict = /^approv/i.test(String(result.verdict ?? "").trim()) ? "approve" : "request_changes";

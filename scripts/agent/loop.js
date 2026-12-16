@@ -1,7 +1,7 @@
 // One agent run: send the conversation, run the tools the model asks for, and
 // repeat until it calls `finish` or runs out of steps. Every step is logged.
 
-import { chat as openrouterChat } from "./openrouter.js";
+import { chat as serviceChat } from "./chat.js";
 
 /**
  * Runs an agent until it finishes.
@@ -9,17 +9,17 @@ import { chat as openrouterChat } from "./openrouter.js";
  *   system, prompt  its instructions and the task
  *   tools           from makeTools(): { definitions, run(name, args) }
  *   finish          JSON schema for the `finish` tool's arguments (the result)
- *   models          OpenRouter model ids, tried in order
+ *   models          model ids, tried in order
  *   maxSteps        model calls allowed before giving up
  *   proseField      if set, a plain-text answer (no tool call) is taken as
  *                   the result, under this name: models often write a plan
  *                   instead of calling finish
  *   log             array that receives one entry per event
- *   chat            for tests: a stand-in for openrouter's chat()
+ *   chat            for tests: a stand-in for chat.js
  *
  * Returns { ok, result, steps, models, tokens, reason }.
  */
-export async function runAgent({ system, prompt, tools, finish, models, maxSteps = 30, proseField, log = [], chat = openrouterChat }) {
+export async function runAgent({ system, prompt, tools, finish, models, maxSteps = 30, proseField, log = [], chat = serviceChat }) {
   const definitions = [
     ...tools.definitions,
     { type: "function", function: { name: "finish", description: "Call this once, when the task is done.", parameters: finish } },

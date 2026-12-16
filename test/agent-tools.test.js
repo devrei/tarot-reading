@@ -6,6 +6,7 @@ import { test } from "node:test";
 
 import { runAgent } from "../scripts/agent/loop.js";
 import { normalizeReview } from "../scripts/agent/roles.js";
+import { modelsFor, provider } from "../scripts/agent/providers.js";
 import { firstDifference, makeTools, safePath, stripLineNumbers } from "../scripts/agent/tools.js";
 
 const root = mkdtempSync(join(tmpdir(), "agent-tools-"));
@@ -126,4 +127,14 @@ test("a review verdict counts as approval however the model spells it", () => {
     assert.equal(normalizeReview({ verdict }).verdict, "request_changes", String(verdict));
   }
   assert.deepEqual(normalizeReview({ verdict: "approve", problems: "none" }).problems, []);
+});
+
+test("the model service follows the keys that are set", () => {
+  assert.equal(provider({ OPENROUTER_API_KEY: "k" }).name, "openrouter");
+  assert.equal(provider({ OLLAMA_API_KEY: "k", OPENROUTER_API_KEY: "k" }).name, "ollama-cloud");
+  assert.equal(provider({ AGENT_PROVIDER: "ollama-local", OLLAMA_API_KEY: "k" }).name, "ollama-local");
+  assert.throws(() => provider({ AGENT_PROVIDER: "nope" }), /Unknown AGENT_PROVIDER/);
+  assert.deepEqual(modelsFor("coder", { AGENT_MODELS_CODER: "a, b" }), ["a", "b"]);
+  const cloud = { OLLAMA_API_KEY: "k" };
+  assert.notEqual(modelsFor("coder", cloud)[0].split("-")[0], modelsFor("reviewer", cloud)[0].split("-")[0]);
 });

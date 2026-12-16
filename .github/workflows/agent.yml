@@ -34,6 +34,8 @@ jobs:
           node-version: 22
       - name: Run the agents
         env:
+          # Ollama Cloud is used when its key is set, OpenRouter otherwise.
+          OLLAMA_API_KEY: ${{ secrets.OLLAMA_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
           STEP: ${{ github.event.label.name == 'agent' && 'plan' || 'build' }}
