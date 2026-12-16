@@ -61,7 +61,8 @@ export const ROLES = {
     system: (root) =>
       `You are the reviewer on a small team of AI agents working on this repository. Check the change against the issue's acceptance ` +
       `criteria and every rule in REVIEW_RULES.md. Name the rule for each problem. Approve only if every criterion is met and no ` +
-      `rule is broken; do not ask for changes the issue did not ask for. ${SAFETY}\n\n${context(root)}`,
+      `rule is broken; do not ask for changes the issue did not ask for. Look at every removed or changed line in test/: a test may ` +
+      `be added to, but never deleted, skipped or loosened (R2.3), and a regular expression made narrower is loosened. ${SAFETY}\n\n${context(root)}`,
     prompt: ({ issue, diff, checks }) =>
       `Issue #${issue.number}: ${issue.title}\n\n${issue.body}\n\n# Automated checks\n\n${checks}\n\n# The change\n\n\`\`\`diff\n${diff}\n\`\`\``,
     finish: {
@@ -94,4 +95,10 @@ export const MODELS = {
 export function modelsFor(role, env = process.env) {
   const custom = env[`AGENT_MODELS_${role.toUpperCase()}`];
   return custom ? custom.split(",").map((m) => m.trim()).filter(Boolean) : MODELS[role];
+}
+
+// Models do not always keep to the enum: "approved", "Approve" and "APPROVE" all mean approve.
+export function normalizeReview(result) {
+  const verdict = /^approv/i.test(String(result.verdict ?? "").trim()) ? "approve" : "request_changes";
+  return { ...result, verdict, problems: Array.isArray(result.problems) ? result.problems : [] };
 }

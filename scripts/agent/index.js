@@ -14,7 +14,7 @@ import { join } from "node:path";
 
 import { github } from "./github.js";
 import { runAgent } from "./loop.js";
-import { modelsFor, ROLES } from "./roles.js";
+import { modelsFor, normalizeReview, ROLES } from "./roles.js";
 import { makeTools } from "./tools.js";
 
 const PLAN_MARK = "<!-- agent-plan -->";
@@ -141,7 +141,7 @@ async function build(issue) {
     const diff = git("diff", `${base}...HEAD`).slice(0, MAX_DIFF);
     const rev = await agent("reviewer", { issue, diff, checks: checks.text });
     runs.push(rev);
-    review = rev.ok ? { ...rev.result, problems: Array.isArray(rev.result.problems) ? rev.result.problems : [] } : { verdict: "request_changes", problems: [{ rule: "-", detail: `The reviewer did not finish (${rev.reason}).` }] };
+    review = rev.ok ? normalizeReview(rev.result) : { verdict: "request_changes", problems: [{ rule: "-", detail: `The reviewer did not finish (${rev.reason}).` }] };
 
     console.log(`round ${round}: checks ${checks.passed ? "passed" : "failed"}, review: ${review.verdict}`);
     if (checks.passed && review.verdict === "approve") break;
