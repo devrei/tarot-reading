@@ -1,8 +1,11 @@
 // Chat completions through OpenRouter, with tool calls and a fallback list of
 // models. Free models are often rate-limited or busy, so each call tries the
 // models in order and retries the whole list once after a pause.
+//
+// AGENT_API_URL points it at another OpenAI-compatible service instead, such
+// as Ollama (http://localhost:11434/v1/chat/completions) for local trials.
 
-const URL = "https://openrouter.ai/api/v1/chat/completions";
+const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 const TIMEOUT_MS = 180_000;
 
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -11,19 +14,19 @@ const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  * Sends one chat request. Returns { message, model, usage }.
  * `models` is tried in order; the first model that answers wins.
  */
-export async function chat({ messages, tools, models, apiKey = process.env.OPENROUTER_API_KEY }) {
-  if (!apiKey) throw new Error("OPENROUTER_API_KEY is not set.");
+export async function chat({ messages, tools, models, apiKey = process.env.OPENROUTER_API_KEY, url = process.env.AGENT_API_URL ?? OPENROUTER_URL }) {
+  if (!apiKey && url === OPENROUTER_URL) throw new Error("OPENROUTER_API_KEY is not set.");
   const errors = [];
 
   for (let attempt = 0; attempt < 2; attempt++) {
     if (attempt > 0) await pause(20_000);
     for (const model of models) {
       try {
-        const res = await fetch(URL, {
+        const res = await fetch(url, {
           method: "POST",
           signal: AbortSignal.timeout(TIMEOUT_MS),
           headers: {
-            Authorization: `Bearer ${apiKey}`,
+            ...(apiKey && { Authorization: `Bearer ${apiKey}` }),
             "Content-Type": "application/json",
             "X-Title": "Tarot Reading agents",
           },
