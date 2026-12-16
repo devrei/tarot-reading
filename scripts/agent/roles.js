@@ -48,7 +48,7 @@ export const ROLES = {
     finish: {
       type: "object",
       properties: {
-        summary: { type: "string", description: "Markdown for the pull request: what changed and how it was tested." },
+        summary: { type: "string", description: "A markdown bullet list of what changed and how it was tested. No headings, no \"Closes #\" line and no doubts: the pull request adds its own headings, and doubts go in unsure." },
         unsure: { type: "string", description: "Anything you were unsure of, or empty." },
       },
       required: ["summary"],
