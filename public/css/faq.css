@@ -12,7 +12,7 @@
   font-family: var(--serif-display);
   font-weight: 600;
   font-size: 1.3rem;
-  color: var(--gold);
+  color: var(--accent);
   margin-block-end: .5rem;
 }
 .faq p, .faq li { color: var(--ink-soft); }
@@ -24,6 +24,6 @@
   padding: .05rem .35rem;
   border-radius: 4px;
   background: #0006;
-  color: var(--gold-strong);
+  color: var(--accent-strong);
   font-size: .88em;
 }

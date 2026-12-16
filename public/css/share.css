@@ -10,9 +10,9 @@
 .share-dialog {
   inline-size: min(92vw, 520px);
   padding: 0;
-  border: 1px solid var(--gold-dim);
+  border: 1px solid var(--accent-dim);
   border-radius: var(--radius-l);
-  background: linear-gradient(180deg, var(--plum), var(--night-2));
+  background: linear-gradient(180deg, var(--raised), var(--surface));
   color: var(--ink);
   box-shadow: 0 30px 80px #000c;
 }
@@ -22,7 +22,7 @@
   font-family: var(--serif-display);
   font-weight: 500;
   font-size: 1.5rem;
-  color: var(--gold);
+  color: var(--accent);
 }
 .share-note { color: var(--ink-soft); font-size: .92rem; }
 
@@ -57,7 +57,7 @@
   font-size: .92rem;
   transition: background .2s, border-color .2s;
 }
-.share-sites a:hover { border-color: var(--gold); background: var(--gold-dim); }
+.share-sites a:hover { border-color: var(--accent); background: var(--accent-dim); }
 
 .share-actions { display: flex; justify-content: flex-end; gap: .5rem; }
 
@@ -65,7 +65,7 @@
   max-inline-size: 620px;
   margin: 0 auto 2rem;
   padding: 1rem 1.25rem;
-  border: 1px solid var(--gold-dim);
+  border: 1px solid var(--accent-dim);
   border-radius: var(--radius-m);
   text-align: center;
 }

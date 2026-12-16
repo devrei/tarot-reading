@@ -12,7 +12,7 @@
   color: var(--ink-soft);
   font-style: italic;
 }
-.deck-hint b { color: var(--gold-strong); font-style: normal; font-weight: 600; }
+.deck-hint b { color: var(--accent-strong); font-style: normal; font-weight: 600; }
 .deck-hint span { color: var(--ink-faint); }
 .deck-cards { position: relative; }
 
@@ -23,12 +23,12 @@
   inline-size: var(--cw, 64px);
   aspect-ratio: 330 / 565;
   padding: 0;
-  border: 2px solid var(--night-2);
+  border: 2px solid var(--surface);
   border-radius: 6px;
   background:
     repeating-conic-gradient(from 0deg at 50% 50%, #e8c8791c 0 10deg, transparent 10deg 20deg),
-    radial-gradient(circle at 50% 50%, var(--plum-2), var(--night-2) 80%);
-  outline: 1px solid var(--gold-dim);
+    radial-gradient(circle at 50% 50%, var(--raised-2), var(--surface) 80%);
+  outline: 1px solid var(--accent-dim);
   outline-offset: -5px;
   box-shadow: 0 4px 12px #0009;
   transform: translate(var(--x), var(--y)) rotate(var(--r));
@@ -40,7 +40,7 @@
   translate: 0 -12px;
   z-index: 100;
   box-shadow: 0 10px 24px #000c, 0 0 18px #e8c87966;
-  outline-color: var(--gold);
+  outline-color: var(--accent);
 }
 .deck-card.is-taken { opacity: 0; }
 .deck.is-riffling .deck-card:nth-child(odd) { animation: riffle-l .5s ease-in-out 2 alternate; }
