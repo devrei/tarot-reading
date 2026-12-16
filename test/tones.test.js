@@ -19,10 +19,9 @@ test("the default tone exists, and unknown ids fall back to it", () => {
   assert.equal(findTone("mystic").name, "Old-world mystic");
 });
 
-test("the Stoic philosopher tone exists and comes after the practical coach", () => {
+test("the Stoic philosopher tone exists, directly after the practical coach", () => {
   const stoic = findTone("stoic");
   assert.equal(stoic.id, "stoic");
   assert.equal(stoic.name, "Stoic philosopher");
-  assert.equal(TONES.at(-1), stoic);
-  assert.equal(TONES.at(-2).id, "coach");
+  assert.equal(TONES.indexOf(stoic), TONES.findIndex((t) => t.id === "coach") + 1);
 });
