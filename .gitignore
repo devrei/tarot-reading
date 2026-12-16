@@ -1,2 +1,5 @@
 .env
 .DS_Store
+
+# Private notes stay on this machine: any file or folder starting with .private
+.private*
