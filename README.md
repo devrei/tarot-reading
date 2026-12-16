@@ -97,6 +97,10 @@ public/               served as stored (a host may serve it from a CDN)
   favicon.svg         the icon; the PNGs are rendered from it
   site.webmanifest
 test/                 node --test
+scripts/              review-rule checks run on every pull request
+docs/ROADMAP.md       what comes next
+AGENTS.md             guide for AI coding agents working on this repo
+REVIEW_RULES.md       what every change must meet, human or agent
 ```
 
 ### API
@@ -117,6 +121,10 @@ Add an entry to `TONES` in [`public/js/tones.js`](public/js/tones.js) with an `i
 ### Share links
 
 `/?spread=1&cards=12,40r,3` opens a spread directly: `spread` is the position of the spread in `SPREADS`, and `cards` are positions in `DECK` in spread order, with `r` for reversed. Links that are malformed or don't match a spread are ignored and the wizard is shown.
+
+### How changes are made
+
+Some changes are planned, written and reviewed by AI agents. Each starts as an issue written from the "Agent task" template, which sets the goal, acceptance criteria and what is out of scope. [REVIEW_RULES.md](REVIEW_RULES.md) lists the rules every pull request must meet; the ones a machine can check run in GitHub Actions (`scripts/check-pr.js`), and a pull request from an `agent/` branch cannot merge until they pass. Agents may not change the checks themselves, the shared prompt rules or the settings. [AGENTS.md](AGENTS.md) is the agents' guide to the code, and [docs/ROADMAP.md](docs/ROADMAP.md) lists what comes next.
 
 ## Deploying on Vercel
 

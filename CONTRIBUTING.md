@@ -17,6 +17,12 @@ npm test
 npm start   # then try Quick draw and Shuffle & pick in the browser
 ```
 
+Pull requests are checked against [REVIEW_RULES.md](REVIEW_RULES.md). To run the automated part locally:
+
+```sh
+node scripts/check-pr.js origin/main
+```
+
 Add a test in `test/` for logic that can run without a browser, such as deck data, shuffling, formatting and the server's prompt and file paths.
 
 ## Ideas that fit
