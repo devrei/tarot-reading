@@ -4,7 +4,7 @@ A small web app for drawing tarot cards and having an AI model interpret them. Y
 
 It has no dependencies and no build step: a Node.js server using only built-in modules, plain HTML, JavaScript modules and CSS.
 
-![A three-card reading, with the AI reader's interpretation below the cards](docs/screenshots/reading.jpg)
+![A three-card reading by the Stoic philosopher tone (local Ollama, gpt-oss:20b), below the cards](docs/screenshots/reading.jpg)
 
 ## Features
 
