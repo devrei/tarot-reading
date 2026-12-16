@@ -82,7 +82,7 @@
 
 /* What went wrong: one lesson per list item, in the order the file gives them */
 .lessons {
-  margin: 0;
+  margin: 1rem 0 0;
   padding: 0;
   list-style: none;
   /* A long hash or path must wrap, not widen the page. */
