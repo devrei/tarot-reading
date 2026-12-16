@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 
 import { runAgent } from "../scripts/agent/loop.js";
+import { normalizeReview } from "../scripts/agent/roles.js";
 import { makeTools, safePath } from "../scripts/agent/tools.js";
 
 const root = mkdtempSync(join(tmpdir(), "agent-tools-"));
@@ -20,10 +21,17 @@ test("agent paths stay inside the repository and out of secrets", () => {
 
 test("agents cannot write protected files", async () => {
   const tools = makeTools(root, ["write_file"]);
-  for (const path of ["scripts/agent/loop.js", ".github/workflows/agent.yml", "server/prompt.js", "REVIEW_RULES.md"]) {
+  for (const path of ["scripts/agent/loop.js", ".github/workflows/agent.yml", "server/prompt.js", "REVIEW_RULES.md", "test/safety/voice.test.js"]) {
     assert.match(await tools.run("write_file", { path, content: "x" }), /protected/, path);
   }
   assert.match(await tools.run("write_file", { path: "public/js/new.js", content: "ok\n" }), /Wrote/);
+});
+
+test("write_file creates files but does not overwrite them", async () => {
+  const tools = makeTools(root, ["write_file"]);
+  assert.match(await tools.run("write_file", { path: "c.txt", content: "first\n" }), /Wrote/);
+  assert.match(await tools.run("write_file", { path: "c.txt", content: "second\n" }), /already exists. Use replace_in_file/);
+  assert.equal(readFileSync(join(root, "c.txt"), "utf8"), "first\n");
 });
 
 test("replace_in_file needs text that occurs exactly once", async () => {
@@ -82,4 +90,14 @@ test("the loop stops at the step limit, and after prose twice", async () => {
   });
   assert.equal(chatty.ok, false);
   assert.match(chatty.reason, /without calling finish/);
+});
+
+test("a review verdict counts as approval however the model spells it", () => {
+  for (const verdict of ["approve", "approved", "Approve", " APPROVED "]) {
+    assert.equal(normalizeReview({ verdict, problems: [] }).verdict, "approve", verdict);
+  }
+  for (const verdict of ["request_changes", "changes requested", "", undefined]) {
+    assert.equal(normalizeReview({ verdict }).verdict, "request_changes", String(verdict));
+  }
+  assert.deepEqual(normalizeReview({ verdict: "approve", problems: "none" }).problems, []);
 });

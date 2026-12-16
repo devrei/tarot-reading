@@ -45,7 +45,7 @@ export const DEFINITIONS = {
     start: { type: "integer", description: "first line, from 1" },
   }, ["path"]),
   search: tool("search", "Search tracked files with a regular expression (git grep). Returns matching lines.", { pattern: str("regular expression") }),
-  write_file: tool("write_file", "Create a file or replace its whole content.", { path: str("path"), content: str("the full new content") }),
+  write_file: tool("write_file", "Create a new file. To change a file that exists, use replace_in_file.", { path: str("path"), content: str("the content") }),
   replace_in_file: tool("replace_in_file", "Replace text that occurs exactly once in a file. Include enough context to be unique.", {
     path: str("path"),
     old_text: str("exact text to replace"),
@@ -79,6 +79,10 @@ export function makeTools(root, allow) {
     },
     write_file({ path, content }) {
       const { full, rel } = safePath(root, path, { write: true });
+      // Rewriting a whole file invites silent changes elsewhere in it (a run
+      // once "tidied" the safety patterns this way), so changes go through
+      // replace_in_file, one visible edit at a time.
+      if (existsSync(full)) return `${rel} already exists. Use replace_in_file to change it.`;
       if (Buffer.byteLength(content) > MAX_FILE_BYTES) throw new Error("File too large.");
       mkdirSync(dirname(full), { recursive: true });
       writeFileSync(full, content);
