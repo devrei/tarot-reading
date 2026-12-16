@@ -56,6 +56,8 @@ test("messages start with the rules, then the chosen tone's voice", () => {
   assert.equal(system.role, "system");
   assert.ok(system.content.startsWith(SYSTEM_PROMPT));
   assert.ok(system.content.endsWith(`Voice: ${findTone("direct").voice}`));
+  // A tone added later must reach the model too, not fall back to the default.
+  assert.ok(buildMessages({ tone: "stoic" })[0].content.endsWith(`Voice: ${findTone("stoic").voice}`));
   assert.equal(user.role, "user");
 });
 
