@@ -17,7 +17,7 @@ What every change must meet before it merges. Reviewers, human or agent, check t
 ## 3. Safety of readings
 
 - **R3.1** Nothing may predict death, illness or money matters as fact, or present a reading as more than reflection and entertainment.
-- **R3.2** A tone's `voice` changes only the style. It must not contradict the shared rules in `server/prompt.js`, address the model's instructions ("ignore…", "you must…") or ask for anything outside a tarot reading. *(checked by `test/tones.test.js`)*
+- **R3.2** A tone's `voice` changes only the style. It must not contradict the shared rules in `server/prompt.js`, address the model's instructions ("ignore…", "you must…") or ask for anything outside a tarot reading. *(checked by `test/safety/voice.test.js`)*
 - **R3.3** Text shown on the page from the AI goes through `renderMarkdown()`.
 
 ## 4. Privacy and security
@@ -38,7 +38,8 @@ What every change must meet before it merges. Reviewers, human or agent, check t
 Agent pull requests may not change these. They hold the rules, the checks and the safety prompt, so only a human changes them. *(checked)*
 
 - `.github/` — checks and templates
-- `scripts/` — the check scripts
+- `scripts/` — the check scripts and the agents themselves
+- `test/safety/` — the tests that decide what is safe to ship
 - `AGENTS.md`, `REVIEW_RULES.md`
 - `server/prompt.js` — the safety rules every reading follows
 - `server/config.js`

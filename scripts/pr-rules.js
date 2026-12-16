@@ -14,6 +14,7 @@ export const MAX_CHANGED_LINES = 400;
 export const PROTECTED = [
   ".github/",
   "scripts/",
+  "test/safety/",
   "AGENTS.md",
   "REVIEW_RULES.md",
   "server/prompt.js",
