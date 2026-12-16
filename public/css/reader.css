@@ -16,7 +16,7 @@
   font-weight: 500;
   font-size: 1.5rem;
   letter-spacing: .08em;
-  color: var(--gold);
+  color: var(--accent);
 }
 .reader-controls { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .select select {
@@ -24,13 +24,13 @@
   border: 1px solid var(--line);
   border-radius: 999px;
   background:
-    linear-gradient(45deg, transparent 50%, var(--gold) 50%) right 1rem center / 5px 5px no-repeat,
-    linear-gradient(-45deg, transparent 50%, var(--gold) 50%) right calc(1rem - 5px) center / 5px 5px no-repeat,
+    linear-gradient(45deg, transparent 50%, var(--accent) 50%) right 1rem center / 5px 5px no-repeat,
+    linear-gradient(-45deg, transparent 50%, var(--accent) 50%) right calc(1rem - 5px) center / 5px 5px no-repeat,
     #0006;
   appearance: none;
   font-size: .92rem;
 }
-.select select option { background: var(--night-2); }
+.select select option { background: var(--surface); }
 .reader-note { color: var(--ink-faint); font-size: .9rem; margin-block-start: .75rem; }
 .reader-note:empty { display: none; }
 

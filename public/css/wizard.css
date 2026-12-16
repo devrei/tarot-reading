@@ -45,11 +45,11 @@
 }
 .wizard-steps button:hover { color: var(--ink); }
 .wizard-steps button.is-done { color: var(--ink-soft); }
-.wizard-steps button.is-done .step-number { border-color: var(--gold-dim); color: var(--gold); }
+.wizard-steps button.is-done .step-number { border-color: var(--accent-dim); color: var(--accent); }
 .wizard-steps button[aria-current="step"] { color: var(--ink); }
 .wizard-steps button[aria-current="step"] .step-number {
-  border-color: var(--gold);
-  background: var(--gold);
+  border-color: var(--accent);
+  background: var(--accent);
   color: #1a1033;
   font-weight: 600;
 }
@@ -86,15 +86,15 @@
   transition: border-color .2s, background .2s, box-shadow .2s;
 }
 .tone input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.tone:hover { border-color: var(--gold-dim); }
+.tone:hover { border-color: var(--accent-dim); }
 .tone:has(input:checked) {
-  border-color: var(--gold);
+  border-color: var(--accent);
   background: linear-gradient(180deg, #e8c8791f, #e8c8790a);
   box-shadow: 0 0 24px #e8c8791f;
 }
-.tone:has(input:focus-visible) { outline: 2px solid var(--gold-strong); outline-offset: 2px; }
+.tone:has(input:focus-visible) { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
 .tone-name { font-family: var(--serif-display); font-size: 1.2rem; font-weight: 600; color: var(--ink); }
-.tone:has(input:checked) .tone-name { color: var(--gold-strong); }
+.tone:has(input:checked) .tone-name { color: var(--accent-strong); }
 .tone-blurb { font-size: .9rem; color: var(--ink-soft); line-height: 1.4; }
 .tone-sample { font-size: .88rem; font-style: italic; color: var(--ink-faint); line-height: 1.4; }
 
@@ -113,7 +113,7 @@
   font-size: .78rem;
   letter-spacing: .16em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--accent);
   padding-block-start: .15rem;
 }
 .wizard-summary dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }

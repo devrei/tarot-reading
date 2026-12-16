@@ -17,7 +17,7 @@
   text-align: center;
 }
 .demo-bar strong {
-  color: var(--gold);
+  color: var(--accent);
   font-weight: 600;
   letter-spacing: .12em;
   text-transform: uppercase;
@@ -26,16 +26,16 @@
 .demo-bar-sep { margin-inline: .35rem; color: var(--ink-faint); }
 .demo-bar a {
   padding: .2rem .8rem;
-  border: 1px solid var(--gold-dim);
+  border: 1px solid var(--accent-dim);
   border-radius: 999px;
   text-decoration: none;
   white-space: nowrap;
 }
-.demo-bar a:hover { background: var(--gold-dim); color: var(--ink); }
+.demo-bar a:hover { background: var(--accent-dim); color: var(--ink); }
 
 /* Header */
 .masthead { text-align: center; margin-block-end: 2.5rem; }
-.ornament { color: var(--gold); letter-spacing: .6em; font-size: .9rem; margin-block-end: .75rem; }
+.ornament { color: var(--accent); letter-spacing: .6em; font-size: .9rem; margin-block-end: .75rem; }
 h1 {
   font-family: var(--serif-display);
   font-weight: 500;
@@ -43,7 +43,7 @@ h1 {
   letter-spacing: .14em;
   text-transform: uppercase;
   line-height: 1.05;
-  background: linear-gradient(180deg, var(--gold-strong), var(--gold) 60%, #b8924a);
+  background: linear-gradient(180deg, var(--accent-strong), var(--accent) 60%, #b8924a);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;

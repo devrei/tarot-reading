@@ -22,7 +22,7 @@
   font-size: 1.05rem;
   letter-spacing: .14em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--accent);
   margin-block-end: .75rem;
 }
 
@@ -53,18 +53,18 @@
 .card-back {
   display: grid;
   place-items: center;
-  border: 6px solid var(--night-2);
+  border: 6px solid var(--surface);
   background:
     radial-gradient(circle at 50% 50%, #e8c87926 0 18%, transparent 19%),
     repeating-conic-gradient(from 0deg at 50% 50%, #e8c87914 0 7.5deg, transparent 7.5deg 15deg),
-    radial-gradient(circle at 50% 50%, var(--plum-2), var(--night-2) 75%);
-  outline: 1px solid var(--gold-dim);
+    radial-gradient(circle at 50% 50%, var(--raised-2), var(--surface) 75%);
+  outline: 1px solid var(--accent-dim);
   outline-offset: -12px;
 }
 .card-back::before {
   content: "✶";
   font-size: 2.6rem;
-  color: var(--gold);
+  color: var(--accent);
   text-shadow: 0 0 18px #e8c879aa;
 }
 .card-front { transform: rotateY(180deg); background: #f3ead4; }
@@ -96,7 +96,7 @@
   text-transform: uppercase;
   color: var(--ink-soft);
 }
-.orientation.is-reversed { color: var(--gold); border-color: var(--gold-dim); }
+.orientation.is-reversed { color: var(--accent); border-color: var(--accent-dim); }
 .meaning { font-size: .92rem; color: var(--ink-soft); line-height: 1.45; }
 
 /* Empty slots waiting for a chosen card */
@@ -105,18 +105,18 @@
   content: "";
   position: absolute;
   inset: 0;
-  border: 1.5px dashed var(--gold-dim);
+  border: 1.5px dashed var(--accent-dim);
   border-radius: var(--radius-m);
   opacity: 0;
   transition: opacity .3s, border-color .3s, box-shadow .3s;
 }
 .slot.is-empty .card::before { opacity: 1; }
 .slot.is-next .card::before {
-  border-color: var(--gold);
+  border-color: var(--accent);
   box-shadow: 0 0 28px #e8c87933, inset 0 0 28px #e8c8791f;
   animation: glow 1.6s ease-in-out infinite alternate;
 }
-.slot.is-next .slot-position { color: var(--gold-strong); }
+.slot.is-next .slot-position { color: var(--accent-strong); }
 
 @media (max-width: 520px) {
   .slot-position { font-size: .8rem; letter-spacing: .08em; }
