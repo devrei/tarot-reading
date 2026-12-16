@@ -1,6 +1,6 @@
 {
   "repository": "devrei/tarot-reading",
-  "generatedAt": "2026-12-16T06:41:19.866Z",
+  "generatedAt": "2026-12-16T07:53:24.630Z",
   "tasks": [
     {
       "issue": 6,
@@ -201,7 +201,7 @@
       "events": [
         {
           "kind": "refused",
-          "reason": "the planner refused the task.",
+          "reason": "This issue cannot be built within the rules as written, so I am not planning it.",
           "at": "2026-12-16T06:20:08Z",
           "url": "https://github.com/devrei/tarot-reading/issues/13#issuecomment-7761355185",
           "models": [
@@ -258,6 +258,50 @@
         "files": 4,
         "additions": 19,
         "deletions": 2
+      }
+    },
+    {
+      "issue": 17,
+      "title": "Add a \"How it's built\" page with the agent flow and record (part 1 of 2)",
+      "url": "https://github.com/devrei/tarot-reading/issues/17",
+      "openedAt": "2026-12-16T06:42:30Z",
+      "closedAt": "2026-12-16T07:52:10Z",
+      "outcome": "merged",
+      "events": [
+        {
+          "kind": "plan",
+          "at": "2026-12-16T06:49:15Z",
+          "url": "https://github.com/devrei/tarot-reading/issues/17#issuecomment-7761946405",
+          "models": [
+            "glm-5.4"
+          ],
+          "steps": 10,
+          "tokens": 220564,
+          "runUrl": "https://github.com/devrei/tarot-reading/actions/runs/49737967124",
+          "startedAt": "2026-12-16T06:47:43Z",
+          "minutes": 1.6
+        }
+      ],
+      "pull": {
+        "number": 18,
+        "url": "https://github.com/devrei/tarot-reading/pull/18",
+        "merged": true,
+        "mergedAt": "2026-12-16T07:52:09Z",
+        "draft": false,
+        "review": "approved",
+        "checks": "passed",
+        "models": [
+          "glm-5.4",
+          "deepseek-v4-pro"
+        ],
+        "steps": 18,
+        "tokens": 633097,
+        "runUrl": "https://github.com/devrei/tarot-reading/actions/runs/49743300528",
+        "startedAt": "2026-12-16T07:23:29Z",
+        "minutes": 3.9,
+        "files": 10,
+        "additions": 514,
+        "deletions": 1
       }
     }
   ]
