@@ -55,6 +55,15 @@ export const TONES = [
       "Act as a practical coach. Treat each card as a prompt for reflection, and for each position " +
       "offer one concrete question to ask yourself or one small next step.",
   },
+  {
+    id: "stoic",
+    name: "Stoic philosopher",
+    blurb: "Calm and measured. Sorts what is in your control from what is not.",
+    sample: "The Wheel of Fortune in the Future: the turn is not yours to choose; how you meet it is.",
+    voice:
+      "Speak calmly and in measured words, as a Stoic philosopher would. Sort what each card shows " +
+      "into what is in the visitor's control and what is not, and suggest one calm, practical response.",
+  },
 ];
 
 export const DEFAULT_TONE = "gentle";
