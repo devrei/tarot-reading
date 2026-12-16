@@ -124,7 +124,7 @@ Add an entry to `TONES` in [`public/js/tones.js`](public/js/tones.js) with an `i
 
 ### How changes are made
 
-Some changes are planned, written and reviewed by AI agents. Each starts as an issue written from the "Agent task" template, which sets the goal, acceptance criteria and what is out of scope. [REVIEW_RULES.md](REVIEW_RULES.md) lists the rules every pull request must meet; the ones a machine can check run in GitHub Actions (`scripts/check-pr.js`), and a pull request from an `agent/` branch cannot merge until they pass. Agents may not change the checks themselves, the shared prompt rules or the settings. [AGENTS.md](AGENTS.md) is the agents' guide to the code, and [docs/ROADMAP.md](docs/ROADMAP.md) lists what comes next.
+Most changes are written by AI coding agents and reviewed by a person. Each starts as an issue written from the "Agent task" template, which sets the goal, acceptance criteria and what is out of scope. [REVIEW_RULES.md](REVIEW_RULES.md) lists the rules every pull request must meet; the ones a machine can check run in GitHub Actions (`scripts/check-pr.js`), and a pull request from an agent's branch (`agent/`, `copilot/`, `claude/` or `codex/`) cannot merge until they pass. Agents may not change the checks themselves, the shared prompt rules or the settings. [AGENTS.md](AGENTS.md) is the agents' guide to the code, and [docs/ROADMAP.md](docs/ROADMAP.md) lists what comes next.
 
 ## Deploying on Vercel
 

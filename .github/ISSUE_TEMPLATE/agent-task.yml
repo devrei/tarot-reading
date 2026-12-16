@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         Write it so someone who has never seen the code could check the result.
-        Add the `agent` label when the spec is ready for the planner.
+        Add the `agent` label when the spec is ready for an agent to work on.
   - type: textarea
     id: goal
     attributes:
