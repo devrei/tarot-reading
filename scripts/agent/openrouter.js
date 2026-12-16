@@ -1,12 +1,15 @@
 // Chat completions through OpenRouter, with tool calls and a fallback list of
-// models. Free models are often rate-limited or busy, so each call tries the
-// models in order and retries the whole list once after a pause.
+// models. Free models are often rate-limited or busy, and a model sometimes
+// writes a tool call the service cannot parse, so each call tries the models
+// in order, up to three times, with a pause between attempts.
 //
 // AGENT_API_URL points it at another OpenAI-compatible service instead, such
 // as Ollama (http://localhost:11434/v1/chat/completions) for local trials.
 
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 const TIMEOUT_MS = 180_000;
+
+const PAUSES_MS = [0, 5_000, 20_000];
 
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -18,8 +21,8 @@ export async function chat({ messages, tools, models, apiKey = process.env.OPENR
   if (!apiKey && url === OPENROUTER_URL) throw new Error("OPENROUTER_API_KEY is not set.");
   const errors = [];
 
-  for (let attempt = 0; attempt < 2; attempt++) {
-    if (attempt > 0) await pause(20_000);
+  for (const wait of PAUSES_MS) {
+    await pause(wait);
     for (const model of models) {
       try {
         const res = await fetch(url, {

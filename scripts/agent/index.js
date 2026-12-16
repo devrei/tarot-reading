@@ -61,6 +61,7 @@ async function agent(role, input) {
   const spec = ROLES[role];
   const entry = { role, events: [] };
   log.push(entry);
+  entry.models = modelsFor(role).slice(0, 1);
   const result = await runAgent({
     system: spec.system(root),
     prompt: spec.prompt(input),
@@ -190,7 +191,7 @@ async function main() {
     else await build(issue);
   } catch (err) {
     console.error(redact(err.stack ?? err));
-    await giveUp(issue, `an error stopped the run: ${err.message.split("\n")[0]}`).catch(() => {});
+    await giveUp(issue, `an error stopped the run: ${err.message.split("\n")[0]}`, log).catch(() => {});
     process.exitCode = 1;
   } finally {
     mkdirSync(logDir, { recursive: true });
