@@ -111,6 +111,18 @@
     </section>
 
     <section>
+      <h2>How is this site built?</h2>
+      <p>Most of the code is written by AI coding agents (such as GitHub Copilot and Claude Code), and a person reviews and merges every change. Each change follows the same path:</p>
+      <ul>
+        <li><strong>A spec.</strong> A GitHub issue states the goal, how to tell it is done, and what is out of scope.</li>
+        <li><strong>An agent's branch.</strong> The agent works from the spec and the project's <a href="https://github.com/devrei/tarot-reading/blob/main/AGENTS.md" target="_blank" rel="noopener">guide for agents</a>, then opens a pull request.</li>
+        <li><strong>Automated checks.</strong> The tests must pass, changed code must come with a changed test, each change has a size limit, and no secrets may be added. Agents may not change the checks, the shared reading rules or the settings.</li>
+        <li><strong>A review.</strong> A person checks the change against the written <a href="https://github.com/devrei/tarot-reading/blob/main/REVIEW_RULES.md" target="_blank" rel="noopener">review rules</a> and merges it, and Vercel puts it live.</li>
+      </ul>
+      <p>Every step is public: the <a href="https://github.com/devrei/tarot-reading/issues" target="_blank" rel="noopener">issues</a>, the <a href="https://github.com/devrei/tarot-reading/pulls?q=is%3Apr" target="_blank" rel="noopener">pull requests</a> with their check results, and the <a href="https://github.com/devrei/tarot-reading/blob/main/docs/ROADMAP.md" target="_blank" rel="noopener">roadmap</a>.</p>
+    </section>
+
+    <section>
       <h2>Can I run it myself?</h2>
       <p>Yes, with Node.js 22 or newer. Copy <code>.env.example</code> to <code>.env</code>, add your <code>OPENROUTER_API_KEY</code>, then run <code>npm start</code> and open <code>http://localhost:8080</code>. To use a local model, start Ollama as well.</p>
     </section>
