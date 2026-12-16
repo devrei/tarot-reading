@@ -15,6 +15,7 @@ export const PROTECTED = [
   ".github/",
   "scripts/",
   "test/safety/",
+  "public/data/", // the agents' own track record
   "AGENTS.md",
   "REVIEW_RULES.md",
   "server/prompt.js",

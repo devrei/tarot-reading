@@ -40,6 +40,7 @@ Agent pull requests may not change these. They hold the rules, the checks and th
 - `.github/` — checks and templates
 - `scripts/` — the check scripts and the agents themselves
 - `test/safety/` — the tests that decide what is safe to ship
+- `public/data/` — the record of the agents' own work
 - `AGENTS.md`, `REVIEW_RULES.md`
 - `server/prompt.js` — the safety rules every reading follows
 - `server/config.js`

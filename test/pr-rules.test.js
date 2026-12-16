@@ -13,7 +13,7 @@ test("a small agent change with a test passes", () => {
 });
 
 test("agents may not touch protected files", () => {
-  for (const path of [".github/workflows/checks.yml", "scripts/pr-rules.js", "server/prompt.js", "package.json", "test/safety/voice.test.js"]) {
+  for (const path of [".github/workflows/checks.yml", "scripts/pr-rules.js", "server/prompt.js", "package.json", "test/safety/voice.test.js", "public/data/agent-runs.json"]) {
     const { errors } = run([file(path)]);
     assert.match(errors.join(), /R6/, path);
   }
