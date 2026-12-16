@@ -79,3 +79,16 @@
 .record tbody th { font-weight: 600; color: var(--ink); }
 .record td { color: var(--ink-soft); }
 .refusal { display: block; margin-block-start: .2rem; font-size: .85rem; }
+
+/* What went wrong: one lesson per list item, in the order the file gives them */
+.lessons {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  /* A long hash or path must wrap, not widen the page. */
+  overflow-wrap: anywhere;
+}
+.lessons li + li { margin-block-start: 1rem; padding-block-start: 1rem; border-block-start: 1px solid var(--line); }
+/* Prefixed with .agents so this beats the colour .agents p gives every paragraph. */
+.agents .lesson-when { font-size: .85rem; color: var(--ink-faint); }
+.lessons strong { color: var(--ink); font-weight: 600; }

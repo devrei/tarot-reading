@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { describeTask, formatDate, formatTokens, newestFirst, safeUrl, summarize } from "../public/js/agents.js";
+import { commitUrl, describeLesson, describeTask, formatDate, formatTokens, isCommitHash, newestFirst, safeUrl, summarize } from "../public/js/agents.js";
 
 // A small sample with the shape of public/data/agent-runs.json (see scripts/agent-record.js).
 const event = (kind, models, steps, tokens, extra = {}) => ({ kind, models, steps, tokens, ...extra });
@@ -130,4 +130,71 @@ test("only https links from the record may be followed", () => {
   assert.equal(safeUrl("http://example.com"), "");
   assert.equal(safeUrl("/data/agent-runs.json"), "");
   assert.equal(safeUrl(undefined), "");
+});
+
+// A small sample with the shape of public/data/agent-lessons.json.
+const lessons = {
+  repository: "devrei/tarot-reading",
+  note: "What went wrong while building the agent team, and what changed.",
+  lessons: [
+    {
+      date: "2026-12-15",
+      where: "local trial, gpt-oss:20b",
+      happened: "The planner called a tool it was never given.",
+      changed: "A call to an unknown tool now gets the list of allowed tools.",
+      commit: "051f052",
+    },
+    {
+      date: "2026-12-15",
+      where: "on GitHub, pull request #9",
+      happened: "The pull request repeated its own sections.",
+      changed: "The coder writes a plain list.",
+      commit: "not-a-hash",
+    },
+    { happened: "Only the lesson's text is known." },
+  ],
+};
+
+test("a lesson is shown with its date, where, what happened, what changed and a link to the fix", () => {
+  assert.deepEqual(describeLesson(lessons.lessons[0], lessons.repository), {
+    date: "15 Dec 2026",
+    where: "local trial, gpt-oss:20b",
+    happened: "The planner called a tool it was never given.",
+    changed: "A call to an unknown tool now gets the list of allowed tools.",
+    commit: "051f052",
+    commitUrl: "https://github.com/devrei/tarot-reading/commit/051f052",
+  });
+});
+
+test("a commit that is not a plain hash is kept as text and gets no link", () => {
+  const lesson = describeLesson(lessons.lessons[1], lessons.repository);
+  assert.equal(lesson.commit, "not-a-hash");
+  assert.equal(lesson.commitUrl, "");
+});
+
+test("a lesson with missing fields has empty ones, and no link without a repository", () => {
+  assert.deepEqual(describeLesson(lessons.lessons[2], lessons.repository), {
+    date: "",
+    where: "",
+    happened: "Only the lesson's text is known.",
+    changed: "",
+    commit: "",
+    commitUrl: "",
+  });
+  assert.equal(describeLesson(lessons.lessons[0], "").commitUrl, "");
+  assert.equal(describeLesson(lessons.lessons[0], undefined).commitUrl, "");
+});
+
+test("only a plain lower-case hex hash of 7 to 40 characters counts as a commit", () => {
+  for (const hash of ["051f052", "0123456789abcdef0123456789abcdef01234567"]) assert.ok(isCommitHash(hash), hash);
+  for (const bad of ["051f05", "0123456789abcdef0123456789abcdef012345678", "051F052", "051g052", "051f052.", "", null, 51, undefined]) {
+    assert.equal(isCommitHash(bad), false, String(bad));
+  }
+});
+
+test("a commit address is built only from a repository and a plain hash", () => {
+  assert.equal(commitUrl("devrei/tarot-reading", "051f052"), "https://github.com/devrei/tarot-reading/commit/051f052");
+  assert.equal(commitUrl("devrei/tarot-reading", "not-a-hash"), "");
+  assert.equal(commitUrl("", "051f052"), "");
+  assert.equal(commitUrl(undefined, "051f052"), "");
 });
