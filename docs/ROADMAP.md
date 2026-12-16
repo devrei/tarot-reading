@@ -1,6 +1,6 @@
 # Roadmap
 
-Tarot Reading is developed by a small team of AI agents: a **planner**, a **coder** and a **reviewer**, running in GitHub Actions on models from OpenRouter. A human owner writes each change as a spec, sets the rules and checks, approves the plan and merges. The agents do the planning, coding and first review.
+Tarot Reading is developed by a small team of AI agents: a **planner**, a **coder** and a **reviewer**, running in GitHub Actions on open models from Ollama Cloud or OpenRouter. A human owner writes each change as a spec, sets the rules and checks, approves the plan and merges. The agents do the planning, coding and first review.
 
 The project moves along two tracks at once:
 
@@ -28,7 +28,7 @@ Before any agent writes code, the rules it works under:
 
 - [x] Orchestrator: a small Node.js program, no dependencies, that runs planner → coder → reviewer (`scripts/agent/`).
 - [x] Agent tools: list, read, search, edit files and run tests. Nothing else; protected files, `.git` and `.env` are refused, and tests run without secrets.
-- [x] Runs in GitHub Actions when an issue gets the `agent` label (`.github/workflows/agent.yml`); models through OpenRouter, or Ollama for local trials.
+- [x] Runs in GitHub Actions when an issue gets the `agent` label (`.github/workflows/agent.yml`); models through Ollama Cloud or OpenRouter (`scripts/agent/providers.js`), or your own Ollama for local trials.
 - [x] Two human gates: approve the plan (label `plan-approved`), and merge the pull request.
 - [x] Failure handling:
   - a cap on steps, and timeouts
@@ -76,7 +76,7 @@ A second choice next to tone: **who the reading is for**.
 
 ## Free tools
 
-- OpenRouter free models for the agents.
+- Ollama Cloud or OpenRouter free models for the agents.
 - GitHub Actions, free for public repositories.
 - Vercel preview deployments for every pull request.
 - Ollama locally for eval runs.
