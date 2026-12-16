@@ -28,7 +28,10 @@ export function classifyComment(body) {
   const stop = /^The agents stopped: ([\s\S]*?)\n\nA person needs to look at this issue\./.exec(body);
   if (stop) {
     const reason = stop[1].trim();
-    return { kind: /planner refused/.test(reason) ? "refused" : "stopped", reason: reason.split("\n")[0] };
+    if (!/planner refused/.test(reason)) return { kind: "stopped", reason: reason.split("\n")[0] };
+    // A refusal quotes the planner's own first line ("> …"); that says why, so it is the reason shown.
+    const quoted = /^> (.+)$/m.exec(reason);
+    return { kind: "refused", reason: quoted ? quoted[1].trim() : reason.split("\n")[0] };
   }
   return null;
 }

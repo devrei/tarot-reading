@@ -17,6 +17,10 @@ test("agent comments are told apart: plan, refusal, other stops", () => {
   assert.deepEqual(classifyComment(`<!-- agent-plan -->\n## Plan${FOOTER}`), { kind: "plan" });
   assert.deepEqual(
     classifyComment(`The agents stopped: the planner refused the task.\n\n> Breaks R3.1.\n\nA person needs to look at this issue.${FOOTER}`),
+    { kind: "refused", reason: "Breaks R3.1." },
+  );
+  assert.deepEqual(
+    classifyComment(`The agents stopped: the planner refused the task.\n\nA person needs to look at this issue.${FOOTER}`),
     { kind: "refused", reason: "the planner refused the task." },
   );
   assert.deepEqual(
