@@ -20,6 +20,7 @@ export const ROLES = {
   planner: {
     tools: READ_ONLY,
     maxSteps: 20,
+    proseField: "plan",
     system: (root) =>
       `You are the planner on a small team of AI agents working on this repository. Read the issue, look at the code it concerns, ` +
       `and write a short plan a coder can follow. Do not write the code. ${SAFETY}\n\n${context(root)}`,

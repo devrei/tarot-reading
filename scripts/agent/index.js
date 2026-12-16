@@ -68,6 +68,7 @@ async function agent(role, input) {
     finish: spec.finish,
     models: modelsFor(role),
     maxSteps: spec.maxSteps,
+    proseField: spec.proseField,
     log: entry.events,
   });
   Object.assign(entry, { ok: result.ok, steps: result.steps, models: result.models, reason: result.reason });

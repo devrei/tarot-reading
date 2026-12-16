@@ -37,7 +37,7 @@ test("replace_in_file needs text that occurs exactly once", async () => {
 test("a role can only use the tools it was given", async () => {
   const reviewer = makeTools(root, ["read_file"]);
   assert.deepEqual(reviewer.definitions.map((d) => d.function.name), ["read_file"]);
-  assert.match(await reviewer.run("write_file", { path: "b.txt", content: "x" }), /Unknown tool/);
+  assert.match(await reviewer.run("write_file", { path: "b.txt", content: "x" }), /no tool called write_file. Your tools are: read_file/);
 });
 
 // A scripted stand-in for the model: each call returns the next message.
@@ -59,6 +59,15 @@ test("the loop runs tools until the model calls finish", async () => {
   assert.equal(result.steps, 2);
   assert.equal(result.tokens, 20);
   assert.equal(log.find((e) => e.tool).output, "ran read_file");
+});
+
+test("a role may accept a plain-text answer as its result", async () => {
+  const plan = "1. Add the tone to public/js/tones.js.\n2. Add a test.";
+  const result = await runAgent({
+    system: "s", prompt: "p", finish: {}, models: ["m"], tools: noTools, proseField: "plan",
+    chat: scripted({ content: plan }),
+  });
+  assert.deepEqual(result.result, { plan });
 });
 
 test("the loop stops at the step limit, and after prose twice", async () => {

@@ -11,12 +11,15 @@ import { chat as openrouterChat } from "./openrouter.js";
  *   finish          JSON schema for the `finish` tool's arguments (the result)
  *   models          OpenRouter model ids, tried in order
  *   maxSteps        model calls allowed before giving up
+ *   proseField      if set, a plain-text answer (no tool call) is taken as
+ *                   the result, under this name: models often write a plan
+ *                   instead of calling finish
  *   log             array that receives one entry per event
  *   chat            for tests: a stand-in for openrouter's chat()
  *
  * Returns { ok, result, steps, models, tokens, reason }.
  */
-export async function runAgent({ system, prompt, tools, finish, models, maxSteps = 30, log = [], chat = openrouterChat }) {
+export async function runAgent({ system, prompt, tools, finish, models, maxSteps = 30, proseField, log = [], chat = openrouterChat }) {
   const definitions = [
     ...tools.definitions,
     { type: "function", function: { name: "finish", description: "Call this once, when the task is done.", parameters: finish } },
@@ -38,6 +41,11 @@ export async function runAgent({ system, prompt, tools, finish, models, maxSteps
 
     const calls = message.tool_calls ?? [];
     if (calls.length === 0) {
+      const text = (message.content ?? "").trim();
+      if (proseField && text.length >= 40) {
+        log.push({ step, finish: { [proseField]: text }, prose: true });
+        return { ok: true, result: { [proseField]: text }, steps: step, models: [...used], tokens };
+      }
       // Some models answer in prose instead of calling a tool. Ask once.
       if (nudged) return { ok: false, steps: step, models: [...used], tokens, reason: "The model stopped without calling finish." };
       nudged = true;

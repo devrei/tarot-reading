@@ -103,7 +103,7 @@ export function makeTools(root, allow) {
   return {
     definitions: allow.map((name) => DEFINITIONS[name]),
     async run(name, args) {
-      if (!allow.includes(name)) return `Unknown tool ${name}.`;
+      if (!allow.includes(name)) return `There is no tool called ${name}. Your tools are: ${allow.join(", ")}, and finish when you are done.`;
       try {
         return String(await handlers[name](args ?? {}));
       } catch (err) {
