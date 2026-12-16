@@ -1,0 +1,54 @@
+name: Agent task
+description: A spec an AI agent can plan, build and test. Keep it small.
+title: "[Task] "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write it so someone who has never seen the code could check the result.
+        Add the `agent` label when the spec is ready for the planner.
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What should be true for visitors when this is done, and why.
+      placeholder: Visitors can choose a Stoic philosopher tone, for readings that focus on what is in their control.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: A checklist. Each item must be testable.
+      placeholder: |
+        - [ ] A tone with id `stoic` appears in wizard step 2 with a name, blurb and sample line.
+        - [ ] Its voice follows REVIEW_RULES.md R3.2.
+        - [ ] `npm test` passes.
+    validations:
+      required: true
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: What must not change.
+      placeholder: No change to other tones, the prompt rules, or the layout.
+    validations:
+      required: true
+  - type: textarea
+    id: hints
+    attributes:
+      label: Where to look (optional)
+      description: Files or notes that help. See AGENTS.md.
+      placeholder: public/js/tones.js, test/tones.test.js
+  - type: dropdown
+    id: risk
+    attributes:
+      label: Risk
+      description: How much could go wrong for visitors if this is wrong?
+      options:
+        - Low — text or data only
+        - Medium — behaviour changes
+        - High — touches the AI's instructions, privacy or sharing
+    validations:
+      required: true
