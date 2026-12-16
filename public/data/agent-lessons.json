@@ -1,6 +1,6 @@
 {
   "repository": "devrei/tarot-reading",
-  "note": "What went wrong while building the agent team, and what changed. Each entry links to the commit with the fix. Local trials ran gpt-oss:20b through Ollama; runs on GitHub use Ollama Cloud models.",
+  "note": "Problems found while building the agent team, and what changed. Each entry links to the commit with the fix. Local trials ran gpt-oss:20b through Ollama; runs on GitHub use Ollama Cloud models.",
   "lessons": [
     {
       "date": "2026-12-15",
@@ -47,7 +47,7 @@
     {
       "date": "2026-12-15",
       "where": "local trial, Ollama Cloud",
-      "happened": "With larger models (GLM 5.4 coding, DeepSeek V4 Pro reviewing) the same task finished in one round.",
+      "happened": "The small local model kept making mistakes like the ones above. With larger models (GLM 5.4 coding, DeepSeek V4 Pro reviewing) the same task finished in one round.",
       "changed": "The agents use Ollama Cloud when its key is set, and OpenRouter otherwise.",
       "commit": "037755f"
     },
