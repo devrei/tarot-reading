@@ -1,0 +1,48 @@
+# The agent team. Labels on an issue start it:
+#   agent          → the planner reads the spec and posts a plan
+#   plan-approved  → the coder builds it, the reviewer checks it, and a pull request opens
+# Only the repository owner's labels count, so nobody else can start a run.
+name: Agents
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: agent-issue-${{ github.event.issue.number }}
+
+jobs:
+  run:
+    if: >-
+      github.event.sender.login == github.repository_owner &&
+      (github.event.label.name == 'agent' || github.event.label.name == 'plan-approved')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          # Code the agent writes runs in the tests; it must not find a token in .git/config.
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run the agents
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+          STEP: ${{ github.event.label.name == 'agent' && 'plan' || 'build' }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: node scripts/agent/index.js "$STEP" "$ISSUE"
+      - name: Keep the run log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-log-${{ github.event.issue.number }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/agent-logs/
+          if-no-files-found: ignore
