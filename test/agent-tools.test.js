@@ -1,0 +1,76 @@
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+
+import { runAgent } from "../scripts/agent/loop.js";
+import { makeTools, safePath } from "../scripts/agent/tools.js";
+
+const root = mkdtempSync(join(tmpdir(), "agent-tools-"));
+
+test("agent paths stay inside the repository and out of secrets", () => {
+  assert.equal(safePath(root, "public/js/tones.js").rel, "public/js/tones.js");
+  assert.equal(safePath(root, "/public/js/tones.js").rel, "public/js/tones.js");
+  for (const bad of ["../outside.txt", "public/../../x", ".git/config", ".env", "server/.env.local", "node_modules/x/index.js"]) {
+    assert.throws(() => safePath(root, bad), undefined, bad);
+  }
+  assert.equal(safePath(root, ".env.example").rel, ".env.example");
+});
+
+test("agents cannot write protected files", async () => {
+  const tools = makeTools(root, ["write_file"]);
+  for (const path of ["scripts/agent/loop.js", ".github/workflows/agent.yml", "server/prompt.js", "REVIEW_RULES.md"]) {
+    assert.match(await tools.run("write_file", { path, content: "x" }), /protected/, path);
+  }
+  assert.match(await tools.run("write_file", { path: "public/js/new.js", content: "ok\n" }), /Wrote/);
+});
+
+test("replace_in_file needs text that occurs exactly once", async () => {
+  writeFileSync(join(root, "a.txt"), "one two two\n");
+  const tools = makeTools(root, ["replace_in_file"]);
+  assert.match(await tools.run("replace_in_file", { path: "a.txt", old_text: "two", new_text: "2" }), /2 times/);
+  assert.match(await tools.run("replace_in_file", { path: "a.txt", old_text: "one", new_text: "$1" }), /Updated/);
+  assert.equal(readFileSync(join(root, "a.txt"), "utf8"), "$1 two two\n");
+});
+
+test("a role can only use the tools it was given", async () => {
+  const reviewer = makeTools(root, ["read_file"]);
+  assert.deepEqual(reviewer.definitions.map((d) => d.function.name), ["read_file"]);
+  assert.match(await reviewer.run("write_file", { path: "b.txt", content: "x" }), /Unknown tool/);
+});
+
+// A scripted stand-in for the model: each call returns the next message.
+const scripted = (...messages) => {
+  let i = 0;
+  return async () => ({ message: messages[i++], model: "test-model", usage: { total_tokens: 10 } });
+};
+const call = (name, args, id = name) => ({ id, type: "function", function: { name, arguments: JSON.stringify(args) } });
+const noTools = { definitions: [], run: async (name) => `ran ${name}` };
+
+test("the loop runs tools until the model calls finish", async () => {
+  const log = [];
+  const result = await runAgent({
+    system: "s", prompt: "p", finish: { type: "object" }, models: ["m"], log,
+    tools: noTools,
+    chat: scripted({ tool_calls: [call("read_file", { path: "x" })] }, { tool_calls: [call("finish", { plan: "done" })] }),
+  });
+  assert.deepEqual(result.result, { plan: "done" });
+  assert.equal(result.steps, 2);
+  assert.equal(result.tokens, 20);
+  assert.equal(log.find((e) => e.tool).output, "ran read_file");
+});
+
+test("the loop stops at the step limit, and after prose twice", async () => {
+  const forever = async () => ({ message: { tool_calls: [call("search", { pattern: "x" })] }, model: "m", usage: {} });
+  const capped = await runAgent({ system: "s", prompt: "p", finish: {}, models: ["m"], tools: noTools, maxSteps: 3, chat: forever });
+  assert.equal(capped.ok, false);
+  assert.match(capped.reason, /Step limit \(3\)/);
+
+  const chatty = await runAgent({
+    system: "s", prompt: "p", finish: {}, models: ["m"], tools: noTools,
+    chat: scripted({ content: "Here is my plan…" }, { content: "As I said…" }),
+  });
+  assert.equal(chatty.ok, false);
+  assert.match(chatty.reason, /without calling finish/);
+});
