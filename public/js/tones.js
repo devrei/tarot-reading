@@ -64,6 +64,16 @@ export const TONES = [
       "Speak calmly and in measured words, as a Stoic philosopher would. Sort what each card shows " +
       "into what is in the visitor's control and what is not, and suggest one calm, practical response.",
   },
+  {
+    id: "storyteller",
+    name: "Folk storyteller",
+    blurb: "A short scene for each card, in plain, warm words, ending with one thing to take from it.",
+    sample: "The Star in the Future: the village wakes to a clear light over the well; whoever draws water there walks home a little braver.",
+    voice:
+      "Speak as a village storyteller by the fire, in plain, warm, everyday words with no fantasy jargon. " +
+      "For each card, tell a short scene of your own invention that shows what the card suggests in its position, " +
+      "then close with one thing the visitor might take from the story.",
+  },
 ];
 
 export const DEFAULT_TONE = "gentle";
