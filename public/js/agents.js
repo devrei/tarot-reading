@@ -1,8 +1,9 @@
 // The "How it's built" page (/agents.html). The flow every change follows is
 // written in the page itself; the record of every agent task is read from
-// /data/agent-runs.json, which scripts/agent-record.js builds from GitHub.
-// Every number and name shown comes from that file, and goes into the page as
-// text only, so nothing in it can turn into HTML.
+// /data/agent-runs.json, which scripts/agent-record.js builds from GitHub,
+// and the lessons from /data/agent-lessons.json. Every number, name and
+// lesson shown comes from those files, and goes into the page as text only,
+// so nothing in them can turn into HTML.
 
 /** Sums one field (steps or tokens) over a task's events and its pull request. */
 function tally(task, field) {
@@ -83,6 +84,33 @@ export function safeUrl(url) {
   } catch {
     return "";
   }
+}
+
+/** True only for a plain short or full hash: 7–40 lower-case hex characters, nothing else around it. */
+export function isCommitHash(commit) {
+  return typeof commit === "string" && /^[0-9a-f]{7,40}$/.test(commit);
+}
+
+/** The commit's address on GitHub; "" without a repository or when `commit` is not a plain hash. */
+export function commitUrl(repository, commit) {
+  return typeof repository === "string" && repository && isCommitHash(commit)
+    ? `https://github.com/${repository}/commit/${commit}`
+    : "";
+}
+
+/**
+ * One lesson as the page shows it. `date` is formatted and `commitUrl` is the
+ * link to the fix, or "" when the commit is not a plain hash; a missing field is "".
+ */
+export function describeLesson(lesson, repository) {
+  return {
+    date: formatDate(lesson?.date),
+    where: lesson?.where ?? "",
+    happened: lesson?.happened ?? "",
+    changed: lesson?.changed ?? "",
+    commit: lesson?.commit ?? "",
+    commitUrl: commitUrl(repository, lesson?.commit),
+  };
 }
 
 /** A link when the address is safe, otherwise just the text. */
@@ -171,6 +199,52 @@ async function loadRecord() {
   }
 }
 
-// The tests import the functions above without a page, so the record is only
-// loaded when the page is there.
-if (typeof document !== "undefined" && document.getElementById("record")) loadRecord();
+/** One lesson as a list item: when and where, what happened, what changed, and the fix commit. */
+function lessonItem(lesson, repository) {
+  const item = document.createElement("li");
+  const described = describeLesson(lesson, repository);
+
+  item.append(textElement("p", [described.date, described.where].filter(Boolean).join(" · "), "lesson-when"));
+
+  const happened = document.createElement("p");
+  happened.append(textElement("strong", "What happened: "), described.happened);
+  item.append(happened);
+
+  const changed = document.createElement("p");
+  changed.append(textElement("strong", "What changed: "), described.changed);
+  item.append(changed);
+
+  if (described.commit) {
+    const commit = document.createElement("p");
+    commit.append(textElement("strong", "Fix commit: "));
+    appendLink(commit, described.commit, described.commitUrl);
+    item.append(commit);
+  }
+  return item;
+}
+
+/** Puts the JSON's note above the list, then one item per lesson in the order the file gives them. */
+function showLessons(data) {
+  document.getElementById("lessons-note").textContent = data?.note ?? "";
+  const list = document.getElementById("lessons");
+  for (const lesson of data?.lessons ?? []) list.append(lessonItem(lesson, data?.repository));
+}
+
+/** Reads the lessons and fills the section; if they cannot be read, says so in place of the note. */
+async function loadLessons() {
+  try {
+    const response = await fetch("/data/agent-lessons.json");
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    showLessons(await response.json());
+  } catch {
+    document.getElementById("lessons-note").textContent = "The lessons could not be loaded.";
+  }
+}
+
+// The tests import the functions above without a page, so the files are only
+// loaded when the page is there. Each is loaded on its own, so one failing
+// file leaves the rest of the page working.
+if (typeof document !== "undefined") {
+  if (document.getElementById("record")) loadRecord();
+  if (document.getElementById("lessons")) loadLessons();
+}
