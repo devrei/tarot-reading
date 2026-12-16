@@ -70,7 +70,7 @@ test("an unknown or missing tone falls back to the default voice", () => {
 test("pages are found by path, ignoring the query string", () => {
   assert.ok(findPage("/"));
   assert.equal(findPage("/?spread=1&cards=1,2,3"), findPage("/"));
-  assert.ok(findPage("/faq.html") && findPage("/robots.txt") && findPage("/sitemap.xml"));
+  assert.ok(findPage("/faq.html") && findPage("/agents.html") && findPage("/robots.txt") && findPage("/sitemap.xml"));
   assert.equal(findPage("/css/main.css"), undefined);
 });
 
