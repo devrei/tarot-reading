@@ -6,7 +6,7 @@
   padding: 1.25rem 1.5rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-m);
-  background: linear-gradient(180deg, #ffffff0a, #ffffff03);
+  background: var(--raised);
 }
 .faq h2 {
   font-family: var(--serif-display);
@@ -23,7 +23,7 @@
 .faq code {
   padding: .05rem .35rem;
   border-radius: 4px;
-  background: #0006;
+  background: var(--surface);
   color: var(--accent-strong);
   font-size: .88em;
 }

@@ -1,4 +1,4 @@
-/* The reader: AI service menus (shown in the wizard), the reader panel, and the parchment the reading is written on. */
+/* The reader: AI service menus (shown in the wizard), the reader panel, and the paper the reading is written on. */
 
 /* The reader */
 .reader {
@@ -7,7 +7,7 @@
   padding: 1.5rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-l);
-  background: linear-gradient(180deg, #ffffff0a, #ffffff03);
+  background: var(--raised);
 }
 .reader-bar { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
 .reader-who { margin-block-start: .15rem; color: var(--ink-soft); font-size: .92rem; }
@@ -26,7 +26,7 @@
   background:
     linear-gradient(45deg, transparent 50%, var(--accent) 50%) right 1rem center / 5px 5px no-repeat,
     linear-gradient(-45deg, transparent 50%, var(--accent) 50%) right calc(1rem - 5px) center / 5px 5px no-repeat,
-    #0006;
+    var(--surface);
   appearance: none;
   font-size: .92rem;
 }
@@ -38,19 +38,20 @@
   margin-block-start: 1.25rem;
   padding: 1.5rem 1.75rem;
   border-radius: var(--radius-m);
-  background: linear-gradient(180deg, #f6eed8, #ece0c0);
-  color: #2a1f3d;
+  background: linear-gradient(180deg, var(--paper), var(--paper-2));
+  color: var(--paper-ink);
   font-size: 1.02rem;
   line-height: 1.65;
-  box-shadow: inset 0 0 40px #b8924a33, 0 12px 40px #0008;
+  box-shadow: inset 0 0 40px color-mix(in srgb, var(--paper-accent) 20%, transparent), 0 12px 40px #0008;
 }
 .reading > * + * { margin-block-start: .85rem; }
-.reading strong { color: #4b2a7a; }
-.reading h3 { font-family: var(--serif-display); font-size: 1.25rem; color: #4b2a7a; }
-.reading hr { border: 0; block-size: 1px; background: #b8924a66; }
+.reading strong { color: var(--paper-accent); }
+.reading h3 { font-family: var(--serif-display); font-size: 1.25rem; color: var(--paper-accent); }
+.reading hr { border: 0; block-size: 1px; background: color-mix(in srgb, var(--paper-accent) 40%, transparent); }
 .reading ul { padding-inline-start: 1.25rem; }
-.reading.is-waiting { color: #6b5a86; font-style: italic; }
-.reading.is-error { background: #2a1430; color: #ffc7d1; box-shadow: none; border: 1px solid #ff8fa344; }
+.reading.is-waiting { color: var(--paper-muted); font-style: italic; }
+/* An error keeps the paper shape but turns it to the dark ink side, so it reads as a notice, not a reading. */
+.reading.is-error { background: var(--surface); color: var(--ink); box-shadow: none; border: 1px solid color-mix(in srgb, var(--red) 40%, transparent); }
 .reading.is-streaming > :last-child::after {
   content: "";
   display: inline-block;
@@ -58,7 +59,7 @@
   block-size: 1em;
   margin-inline-start: 2px;
   vertical-align: -.15em;
-  background: #4b2a7a;
+  background: var(--paper-accent);
   animation: blink 1s steps(2) infinite;
 }
 

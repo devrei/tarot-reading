@@ -55,8 +55,8 @@
   place-items: center;
   border: 6px solid var(--surface);
   background:
-    radial-gradient(circle at 50% 50%, #e8c87926 0 18%, transparent 19%),
-    repeating-conic-gradient(from 0deg at 50% 50%, #e8c87914 0 7.5deg, transparent 7.5deg 15deg),
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--accent) 15%, transparent) 0 18%, transparent 19%),
+    repeating-conic-gradient(from 0deg at 50% 50%, color-mix(in srgb, var(--accent) 8%, transparent) 0 7.5deg, transparent 7.5deg 15deg),
     radial-gradient(circle at 50% 50%, var(--raised-2), var(--surface) 75%);
   outline: 1px solid var(--accent-dim);
   outline-offset: -12px;
@@ -65,12 +65,12 @@
   content: "✶";
   font-size: 2.6rem;
   color: var(--accent);
-  text-shadow: 0 0 18px #e8c879aa;
+  text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 67%, transparent);
 }
 .card-front { transform: rotateY(180deg); background: #f3ead4; }
 .card-front img { inline-size: 100%; block-size: 100%; object-fit: cover; }
 .card-front.is-reversed img { transform: rotate(180deg); }
-.slot.is-revealed .card-face.card-front { box-shadow: 0 14px 40px #000b, 0 0 32px #e8c8792e; }
+.slot.is-revealed .card-face.card-front { box-shadow: 0 14px 40px #000b, 0 0 32px color-mix(in srgb, var(--accent) 18%, transparent); }
 
 .slot-text {
   margin-block-start: 1rem;
@@ -113,7 +113,7 @@
 .slot.is-empty .card::before { opacity: 1; }
 .slot.is-next .card::before {
   border-color: var(--accent);
-  box-shadow: 0 0 28px #e8c87933, inset 0 0 28px #e8c8791f;
+  box-shadow: 0 0 28px color-mix(in srgb, var(--accent) 20%, transparent), inset 0 0 28px color-mix(in srgb, var(--accent) 12%, transparent);
   animation: glow 1.6s ease-in-out infinite alternate;
 }
 .slot.is-next .slot-position { color: var(--accent-strong); }
@@ -129,7 +129,7 @@
 @keyframes deal {
   from { opacity: 0; transform: translateY(24px) scale(.94); }
 }
-@keyframes glow { to { box-shadow: 0 0 40px #e8c87955, inset 0 0 36px #e8c8792e; } }
+@keyframes glow { to { box-shadow: 0 0 40px color-mix(in srgb, var(--accent) 33%, transparent), inset 0 0 36px color-mix(in srgb, var(--accent) 18%, transparent); } }
 
 @media (prefers-reduced-motion: reduce) {
   .slot, .slot-text, .card-inner { animation: none; transition: none; }
