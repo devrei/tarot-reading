@@ -1,4 +1,4 @@
-/* Form parts: the panel, text box, choice groups and pills, and the gold primary and outlined secondary buttons. */
+/* Form parts: the panel, text box, choice groups and pills, and the mustard primary and outlined secondary buttons. */
 
 /* Question form */
 .ask {
@@ -9,7 +9,7 @@
   padding: 1.5rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-l);
-  background: linear-gradient(180deg, #ffffff0a, #ffffff03);
+  background: var(--raised);
   box-shadow: 0 20px 60px #0008, inset 0 1px 0 #ffffff10;
 }
 .field { display: grid; gap: .5rem; }
@@ -26,7 +26,7 @@ textarea {
   padding: .75rem 1rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-m);
-  background: #0007;
+  background: var(--surface);
   line-height: 1.4;
 }
 textarea::placeholder { color: var(--ink-faint); }
@@ -56,13 +56,13 @@ button { cursor: pointer; }
   border: 0;
   border-radius: 999px;
   background: linear-gradient(180deg, var(--accent-strong), var(--accent));
-  color: #1a1033;
+  color: var(--on-accent);
   font-weight: 600;
   letter-spacing: .06em;
-  box-shadow: 0 6px 24px #e8c87933;
+  box-shadow: 0 6px 24px color-mix(in srgb, var(--accent) 20%, transparent);
   transition: transform .15s, box-shadow .2s, filter .2s;
 }
-.primary:hover { transform: translateY(-1px); box-shadow: 0 10px 30px #e8c87955; }
+.primary:hover { transform: translateY(-1px); box-shadow: 0 10px 30px color-mix(in srgb, var(--accent) 33%, transparent); }
 .primary:active { transform: translateY(0); }
 .primary:disabled { filter: grayscale(.6) brightness(.7); cursor: progress; transform: none; }
 

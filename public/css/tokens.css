@@ -5,17 +5,26 @@
  */
 
 :root {
-  --bg: #0d0820;
-  --surface: #170f33;
-  --raised: #2a1a52;
-  --raised-2: #3b2670;
-  --ink: #ece4ff;
-  --ink-soft: #b9acd9;
-  --ink-faint: #8a7eaa;
-  --accent: #e8c879;
-  --accent-strong: #f6dc97;
-  --accent-dim: #e8c87955;
-  --line: #e8c87933;
+  --bg: #121a2b;
+  --surface: #0d1422;
+  --raised: #1c2740;
+  --raised-2: #26345a;
+  --ink: #efe9dc;
+  --ink-soft: #c2c6cf;
+  --ink-faint: #949cad;
+  --accent: #e0b23a;
+  --accent-strong: #f0c95a;
+  --accent-dim: #e0b23a55;
+  --line: #efe9dc22;
+  /* Brick red is for rules and borders only, never text: on --bg it is 3.5:1. */
+  --red: #c4452f;
+  --on-accent: #121a2b;
+  /* The reading's paper panel, with the ink colours used on it. */
+  --paper: #f4eedf;
+  --paper-2: #e9dfc6;
+  --paper-ink: #1d2536;
+  --paper-accent: #9e3524;
+  --paper-muted: #5b6274;
 
   --serif-display: "Cormorant Garamond", "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   --serif-text: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;

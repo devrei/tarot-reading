@@ -11,7 +11,7 @@
   margin-block-end: clamp(2rem, 6vw, 4rem);
   padding: .6rem 1.25rem;
   border-block-end: 1px solid var(--line);
-  background: #0007;
+  background: var(--surface);
   font-size: .88rem;
   color: var(--ink-soft);
   text-align: center;
@@ -43,10 +43,17 @@ h1 {
   letter-spacing: .14em;
   text-transform: uppercase;
   line-height: 1.05;
-  background: linear-gradient(180deg, var(--accent-strong), var(--accent) 60%, #b8924a);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--ink);
+}
+/* A short brick-red rule under the title, like a printer's ornament. */
+h1::after {
+  content: "";
+  display: block;
+  inline-size: 3rem;
+  block-size: 2px;
+  margin-block: .6rem 0;
+  margin-inline: auto;
+  background: var(--red);
 }
 .lede { color: var(--ink-soft); margin-block-start: .75rem; font-style: italic; }
 
@@ -57,7 +64,7 @@ h1 {
   margin-block-start: 2.5rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-m);
-  background: #0004;
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
 }
 .how summary { padding: .9rem 1.25rem; cursor: pointer; color: var(--ink-soft); }
 .how summary:hover { color: var(--ink); }
@@ -65,7 +72,7 @@ h1 {
   margin: 0 1.25rem 1.25rem;
   padding: 1rem;
   border-radius: var(--radius-s);
-  background: #0006;
+  background: var(--surface);
   color: var(--ink-soft);
   white-space: pre-wrap;
   font-size: .85rem;

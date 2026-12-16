@@ -50,7 +50,7 @@
 .wizard-steps button[aria-current="step"] .step-number {
   border-color: var(--accent);
   background: var(--accent);
-  color: #1a1033;
+  color: var(--on-accent);
   font-weight: 600;
 }
 .wizard[data-state="summary"] .wizard-steps { display: none; }
@@ -81,7 +81,7 @@
   padding: 1rem 1.1rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-m);
-  background: #0004;
+  background: var(--surface);
   cursor: pointer;
   transition: border-color .2s, background .2s, box-shadow .2s;
 }
@@ -89,8 +89,8 @@
 .tone:hover { border-color: var(--accent-dim); }
 .tone:has(input:checked) {
   border-color: var(--accent);
-  background: linear-gradient(180deg, #e8c8791f, #e8c8790a);
-  box-shadow: 0 0 24px #e8c8791f;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 12%, transparent), color-mix(in srgb, var(--accent) 4%, transparent));
+  box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 12%, transparent);
 }
 .tone:has(input:focus-visible) { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
 .tone-name { font-family: var(--serif-display); font-size: 1.2rem; font-weight: 600; color: var(--ink); }
