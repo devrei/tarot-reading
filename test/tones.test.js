@@ -32,3 +32,10 @@ test("the Folk storyteller tone exists, directly after the Stoic philosopher", (
   assert.equal(storyteller.name, "Folk storyteller");
   assert.equal(TONES.indexOf(storyteller), TONES.findIndex((t) => t.id === "stoic") + 1);
 });
+
+test("the Fortune teller tone exists, directly after the Folk storyteller", () => {
+  const fortune = findTone("fortune");
+  assert.equal(fortune.id, "fortune");
+  assert.equal(fortune.name, "Fortune teller");
+  assert.equal(TONES.indexOf(fortune), TONES.findIndex((t) => t.id === "storyteller") + 1);
+});
